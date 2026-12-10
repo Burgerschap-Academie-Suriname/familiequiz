@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAS Familiequiz – Samen Burger Zijn</title>
+<meta name="description" content="Een familiequiz over burgerschap in Suriname, van Burgerschap Academie Suriname (BAS).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+
+<!-- ===== TELLER (Google Analytics 4) =====
+     Vervang G-XXXXXXXXXX hieronder door je eigen meet-ID uit Google Analytics.
+     Zolang er G-XXXXXXXXXX staat, wordt er niets geteld. -->
+<script>
+  window.BAS_GA_ID = 'G-TZL2FZM8TR';
+  (function () {
+    var id = window.BAS_GA_ID;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    if (!id || id.indexOf('XXXX') !== -1) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', id, { anonymize_ip: true });
+  })();
+  function track(name, params) { try { gtag('event', name, params || {}); } catch (e) {} }
+</script>
+
+<style>
+  :root{
+    --green:#377E3F; --red:#B40A2D; --yellow:#ECC81D; --ink:#1b1b1b; --muted:#555;
+    --paper:#FBFAF6; --line:#E3E1DA; --dark:#1F3A2B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;font-size:17px;line-height:1.5}
+  main{max-width:560px;margin:0 auto;padding:24px 18px 48px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .logo{font-weight:800;font-size:28px;color:var(--green);letter-spacing:.04em}
+  .flag{position:relative;width:86px;height:16px;display:flex;flex-direction:column}
+  .flag i{display:block}
+  .flag svg{position:absolute;left:37px;top:2px}
+  .brand small{display:block;font-size:13px;color:var(--muted);line-height:1.2}
+  h1{font-size:34px;line-height:1.1;margin:0 0 12px}
+  h2{font-size:24px;line-height:1.25;margin:0 0 18px;text-wrap:balance}
+  p{margin:0 0 14px}
+  .lead{font-size:18px;color:#333}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer;width:100%}
+  .btn:focus-visible,.opt:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
+  .steps{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:10px}
+  .steps li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .steps b{color:var(--green)}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .bar span{display:block;height:100%;background:var(--green);transition:width .3s}
+  .cat{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:8px;margin-bottom:12px}
+  .opts{display:grid;gap:10px;margin-bottom:18px}
+  .opt{text-align:left;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--green)}
+  .opt.right{border-color:var(--green);background:#EAF4EB}
+  .opt.wrong{border-color:var(--red);background:#FBEAEE}
+  .opt:disabled{cursor:default}
+  .feedback{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+  .feedback .verdict{font-weight:700;margin-bottom:6px}
+  .talk{background:var(--dark);color:#fff;border-radius:12px;padding:16px;margin-bottom:18px}
+  .talk b{color:var(--yellow);display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+  .score{font-size:56px;font-weight:800;color:var(--green);line-height:1;margin:8px 0 6px}
+  .task{background:#FFF8D9;border:1px solid #E9D98A;border-radius:12px;padding:16px;margin:20px 0}
+  .stack{display:grid;gap:10px}
+  footer{margin-top:40px;font-size:13px;color:var(--muted);text-align:center}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div>
+      <div class="logo">BAS</div>
+      <div class="flag" aria-hidden="true">
+        <i style="background:#377E3F;height:3px"></i><i style="background:#fff;height:2px"></i><i style="background:#B40A2D;height:6px"></i><i style="background:#fff;height:2px"></i><i style="background:#377E3F;height:3px"></i>
+        <svg width="12" height="12" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z" fill="#ECC81D"/></svg>
+      </div>
+    </div>
+    <small>Burgerschap Academie Suriname<br>Familiequiz</small>
+  </div>
+
+  <!-- START -->
+  <section id="start">
+    <h1>Samen Burger Zijn</h1>
+    <p class="lead">Een quiz voor het hele gezin over Suriname, onze rechten en plichten, en hoe we samen bouwen aan ons land.</p>
+    <ul class="steps">
+      <li><b>1.</b> Lees de vraag hardop voor, bijvoorbeeld in de auto of aan het ontbijt.</li>
+      <li><b>2.</b> Iedereen zegt eerst zijn antwoord. Kies dan samen.</li>
+      <li><b>3.</b> Na elke vraag is er een <b>praat samen</b>-vraag. Neem er even de tijd voor.</li>
+    </ul>
+    <button class="btn" id="go">Start de quiz</button>
+    <p style="font-size:14px;color:var(--muted);margin-top:12px;text-align:center">10 vragen · ongeveer 10 minuten</p>
+  </section>
+
+  <!-- VRAAG -->
+  <section id="quiz" hidden>
+    <div class="top"><span id="count">Vraag 1 van 10</span><span id="pts">0 punten</span></div>
+    <div class="bar"><span id="progress" style="width:0%"></span></div>
+    <span class="cat" id="cat"></span>
+    <h2 id="question"></h2>
+    <div class="opts" id="opts"></div>
+    <div id="after" hidden>
+      <div class="feedback"><div class="verdict" id="verdict"></div><div id="explain"></div></div>
+      <div class="talk"><b>Praat samen</b><span id="talk"></span></div>
+      <button class="btn" id="next">Volgende vraag</button>
+    </div>
+  </section>
+
+  <!-- EINDE -->
+  <section id="end" hidden>
+    <h1>Goed gedaan!</h1>
+    <p class="score" id="final"></p>
+    <p id="finalText" class="lead"></p>
+    <div class="task">
+      <b>Gezinsopdracht voor deze week</b>
+      <p style="margin:6px 0 0">Kies samen één kleine actie voor jullie buurt: iets opruimen, een buur helpen, of iets kopen bij een lokale ondernemer. Vertel elkaar aan het eind van de week hoe het ging.</p>
+    </div>
+    <div class="stack">
+      <a class="btn" id="share" href="#" target="_blank" rel="noopener">Deel met een ander gezin via WhatsApp</a>
+      <button class="btn ghost" id="again">Nog een keer spelen</button>
+    </div>
+  </section>
+
+  <footer>Een product van Burgerschap Academie Suriname · Luminary Talent Academy NV</footer>
+</main>
+
+<script>
+const CATS = {
+  land:   {label:'Ons land',            bg:'#377E3F', fg:'#fff'},
+  bestuur:{label:'Hoe we bestuurd worden', bg:'#B40A2D', fg:'#fff'},
+  samen:  {label:'Samen leven',         bg:'#ECC81D', fg:'#1b1b1b'},
+  doen:   {label:'Burger in actie',     bg:'#1F3A2B', fg:'#fff'}
+};
+
+const QUESTIONS = [
+  {cat:'land', q:'Sinds wanneer is Suriname een onafhankelijk land?',
+   opts:['1 juli 1863','25 november 1975','25 februari 1980','30 september 1987'], a:1,
+   why:'Op 25 november 1975 werd Suriname onafhankelijk van Nederland. Daarom vieren we elk jaar op 25 november Onafhankelijkheidsdag (Srefidensi).',
+   talk:'Wat betekent "onafhankelijk zijn" voor jou, als land en als mens?'},
+  {cat:'land', q:'Waar staat de gele ster in onze vlag voor?',
+   opts:['De zon die altijd schijnt','Het goud uit onze bodem','De eenheid van alle bevolkingsgroepen en een gouden toekomst','De hoofdstad Paramaribo'], a:2,
+   why:'De gele ster staat voor de eenheid van alle bevolkingsgroepen en een gouden toekomst. Groen staat voor vruchtbaarheid en hoop, wit voor recht en vrijheid, en rood voor vooruitgang en liefde.',
+   talk:'Wat doet ons gezin om de eenheid in Suriname sterker te maken?'},
+  {cat:'land', q:'Wat herdenken en vieren we op 1 juli, Keti Koti?',
+   opts:['De afschaffing van de slavernij in 1863','De eerste verkiezingen','De bouw van de Jules Wijdenboschbrug','Het begin van het schooljaar'], a:0,
+   why:'Keti Koti betekent "de ketenen zijn gebroken". Op 1 juli 1863 werd de slavernij in Suriname afgeschaft. Op 9 augustus vieren we de Dag der Inheemsen.',
+   talk:'Welke verhalen over vroeger kennen de ouders of grootouders in ons gezin?'},
+  {cat:'bestuur', q:'Vanaf welke leeftijd mag je in Suriname stemmen bij de verkiezingen?',
+   opts:['16 jaar','18 jaar','21 jaar','25 jaar'], a:1,
+   why:'Vanaf 18 jaar mag je stemmen. Met je stem kies je mee wie in De Nationale Assemblee komt.',
+   talk:'Waarom is het belangrijk om te gaan stemmen? Wat zou jij veranderen als je mocht kiezen?'},
+  {cat:'bestuur', q:'Hoeveel leden heeft De Nationale Assemblee (DNA)?',
+   opts:['21','35','51','101'], a:2,
+   why:'De Nationale Assemblee heeft 51 leden. Zij maken samen wetten, controleren de regering en kiezen de president.',
+   talk:'Als jij één wet mocht voorstellen voor kinderen of gezinnen, welke zou dat zijn?'},
+  {cat:'bestuur', q:'Waarvoor gebruikt de overheid het belastinggeld dat mensen en bedrijven betalen?',
+   opts:['Alleen voor de salarissen van ministers','Voor scholen, wegen, ziekenhuizen en veiligheid','Om aan andere landen te geven','Het geld wordt bewaard en niet gebruikt'], a:1,
+   why:'Met belastinggeld betaalt de overheid zaken die we samen gebruiken, zoals scholen, wegen, zorg en politie. Daarom is belasting betalen een plicht van ondernemers en werkenden.',
+   talk:'Welke voorziening in onze buurt (school, weg, poli) is volgens jullie het belangrijkst?'},
+  {cat:'samen', q:'Een klasgenoot spreekt thuis een andere taal en wordt daarom uitgelachen. Wat doe jij?',
+   opts:['Meelachen, het is maar een grapje','Niets zeggen, het is niet mijn zaak','Opkomen voor de klasgenoot en het vertellen aan de leerkracht','Zelf ook niet meer met die klasgenoot praten'], a:2,
+   why:'In Suriname spreken we veel talen: Nederlands, Sranantongo, Sarnami, Javaans, Saramaccaans, Chinees en meer. Al die talen horen bij ons. Een goede burger komt op voor een ander.',
+   talk:'Welke talen spreken wij in de familie? Leer elkaar vandaag één woord.'},
+  {cat:'samen', q:'Waarom is het goed om iets te kopen bij een lokale ondernemer?',
+   opts:['Het geld blijft in onze gemeenschap en er komen banen bij','Omdat het altijd goedkoper is','Omdat je dan geen bon hoeft te krijgen','Het maakt geen verschil'], a:0,
+   why:'Als je lokaal koopt, blijft het geld in Suriname. Ondernemers kunnen dan groeien en mensen in dienst nemen. Zo help je de hele gemeenschap vooruit.',
+   talk:'Welke lokale ondernemer (misschien wel iemand in onze familie) willen wij deze week steunen?'},
+  {cat:'doen', q:'Er ligt al weken vuil langs de weg bij de school. Wat is de beste aanpak?',
+   opts:['Wachten tot iemand anders het oplost','Klagen op sociale media en verder niets doen','Samen met buren opruimen en het melden bij het districtscommissariaat','Er zelf ook iets bij gooien'], a:2,
+   why:'Een actieve burger wacht niet af. Je pakt aan wat je zelf kunt doen, en je meldt het probleem bij de juiste instantie, zodat het niet steeds terugkomt.',
+   talk:'Wat ergert ons in de buurt, en wat kunnen wij er zelf aan doen?'},
+  {cat:'doen', q:'Welke van deze dingen is een PLICHT van iedere burger?',
+   opts:['Je mening zeggen','Je houden aan de wet','Lid worden van een vereniging','Op vakantie gaan'], a:1,
+   why:'Je mening zeggen en lid worden van een vereniging zijn rechten: het mag, maar het hoeft niet. Je houden aan de wet is een plicht voor iedereen. Rechten en plichten horen bij elkaar.',
+   talk:'Welke regels hebben wij thuis? Zijn dat eerder rechten of plichten?'}
+];
+
+const $ = id => document.getElementById(id);
+let i = 0, score = 0;
+
+function show(id){ ['start','quiz','end'].forEach(s => $(s).hidden = (s !== id)); window.scrollTo(0,0); }
+
+function render(){
+  const item = QUESTIONS[i], c = CATS[item.cat];
+  $('count').textContent = 'Vraag ' + (i+1) + ' van ' + QUESTIONS.length;
+  $('pts').textContent = score + (score === 1 ? ' punt' : ' punten');
+  $('progress').style.width = (i / QUESTIONS.length * 100) + '%';
+  $('cat').textContent = c.label; $('cat').style.background = c.bg; $('cat').style.color = c.fg;
+  $('question').textContent = item.q;
+  $('opts').innerHTML = '';
+  item.opts.forEach((t, k) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.textContent = t;
+    b.addEventListener('click', () => answer(k));
+    $('opts').appendChild(b);
+  });
+  $('after').hidden = true;
+  $('next').textContent = i === QUESTIONS.length - 1 ? 'Bekijk de uitslag' : 'Volgende vraag';
+}
+
+function answer(k){
+  const item = QUESTIONS[i], btns = $('opts').children, ok = k === item.a;
+  [...btns].forEach((b, j) => { b.disabled = true; if (j === item.a) b.classList.add('right'); });
+  if (!ok) btns[k].classList.add('wrong'); else score++;
+  $('pts').textContent = score + (score === 1 ? ' punt' : ' punten');
+  $('verdict').textContent = ok ? 'Goed zo!' : 'Net niet. Het goede antwoord is: ' + item.opts[item.a];
+  $('verdict').style.color = ok ? 'var(--green)' : 'var(--red)';
+  $('explain').textContent = item.why;
+  $('talk').textContent = item.talk;
+  $('after').hidden = false;
+  track('vraag_beantwoord', {vraag: i + 1, goed: ok});
+  $('after').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+$('go').addEventListener('click', () => { i = 0; score = 0; show('quiz'); render(); track('quiz_gestart'); });
+$('next').addEventListener('click', () => {
+  if (i < QUESTIONS.length - 1) { i++; render(); window.scrollTo(0,0); }
+  else finish();
+});
+$('again').addEventListener('click', () => { i = 0; score = 0; show('quiz'); render(); track('quiz_opnieuw'); });
+
+function finish(){
+  $('progress').style.width = '100%';
+  $('final').textContent = score + ' / ' + QUESTIONS.length;
+  $('finalText').textContent = score >= 8 ? 'Wat een sterk burgerschapsgezin! Jullie kennen Suriname goed.'
+    : score >= 5 ? 'Mooi gedaan! Jullie weten al veel, en hebben vast goede gesprekken gevoerd.'
+    : 'Elke vraag is een begin van een goed gesprek. Speel hem gerust nog een keer.';
+  const msg = 'Wij speelden de BAS Familiequiz "Samen Burger Zijn" en haalden ' + score + '/' + QUESTIONS.length + '! Speel jij ook mee met je gezin? ' + location.href;
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  show('end');
+  track('quiz_afgerond', {score: score});
+}
+$('share').addEventListener('click', () => track('quiz_gedeeld'));
+</script>
+</body>
+</html>
