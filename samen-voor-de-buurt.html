@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAS Familiequiz – Samen voor de Buurt</title>
+<meta name="description" content="Een quiz voor het hele gezin over je inzetten voor anderen: in de buurt, op school en in de samenleving.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+
+<!-- ===== TELLER (Google Analytics 4) ===== -->
+<script>
+  window.BAS_GA_ID = 'G-TZL2FZM8TR';
+  (function () {
+    var id = window.BAS_GA_ID;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    if (!id || id.indexOf('XXXX') !== -1) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', id, { anonymize_ip: true });
+  })();
+  function track(name, params) { try { gtag('event', name, params || {}); } catch (e) {} }
+</script>
+
+<style>
+  :root{
+    --green:#377E3F; --red:#B40A2D; --yellow:#ECC81D; --ink:#1b1b1b; --muted:#555;
+    --paper:#FBFAF6; --line:#E3E1DA; --dark:#1F3A2B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;font-size:17px;line-height:1.5}
+  main{max-width:560px;margin:0 auto;padding:24px 18px 48px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .logo{font-weight:800;font-size:28px;color:var(--green);letter-spacing:.04em}
+  .flag{position:relative;width:86px;height:16px;display:flex;flex-direction:column}
+  .flag i{display:block}
+  .flag svg{position:absolute;left:37px;top:2px}
+  .brand small{display:block;font-size:13px;color:var(--muted);line-height:1.2}
+  .kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  h1{font-size:34px;line-height:1.1;margin:0 0 12px}
+  h2{font-size:24px;line-height:1.25;margin:0 0 18px;text-wrap:balance}
+  h3{font-size:20px;margin:32px 0 12px}
+  p{margin:0 0 14px}
+  .lead{font-size:18px;color:#333}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer;width:100%;text-decoration:none;text-align:center}
+  .btn:focus-visible,.opt:focus-visible,.more a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
+  .steps{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:10px}
+  .steps li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .steps b{color:var(--green)}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .bar span{display:block;height:100%;background:var(--green);transition:width .3s}
+  .cat{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:8px;margin-bottom:12px}
+  .opts{display:grid;gap:10px;margin-bottom:18px}
+  .opt{text-align:left;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--green)}
+  .opt.right{border-color:var(--green);background:#EAF4EB}
+  .opt.wrong{border-color:var(--red);background:#FBEAEE}
+  .opt:disabled{cursor:default}
+  .feedback{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+  .feedback .verdict{font-weight:700;margin-bottom:6px}
+  .talk{background:var(--dark);color:#fff;border-radius:12px;padding:16px;margin-bottom:18px}
+  .talk b{color:var(--yellow);display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+  .score{font-size:56px;font-weight:800;color:var(--green);line-height:1;margin:8px 0 6px}
+  .task{background:#FFF8D9;border:1px solid #E9D98A;border-radius:12px;padding:16px;margin:20px 0}
+  .stack{display:grid;gap:10px}
+  .more{display:grid;gap:10px}
+  .more a{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+  .more a:hover{border-color:var(--green)}
+  .more .dot{flex:0 0 12px;height:40px;border-radius:6px}
+  .more .t{display:block;font-weight:700;font-size:17px;line-height:1.2}
+  .more .s{display:block;font-size:14px;color:var(--muted)}
+  .more .arrow{margin-left:auto;color:var(--green);font-weight:700}
+  footer{margin-top:40px;font-size:13px;color:var(--muted);text-align:center}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div>
+      <div class="logo">BAS</div>
+      <div class="flag" aria-hidden="true">
+        <i style="background:#377E3F;height:3px"></i><i style="background:#fff;height:2px"></i><i style="background:#B40A2D;height:6px"></i><i style="background:#fff;height:2px"></i><i style="background:#377E3F;height:3px"></i>
+        <svg width="12" height="12" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z" fill="#ECC81D"/></svg>
+      </div>
+    </div>
+    <small>Burgerschap Academie Suriname<br>Familiequiz</small>
+  </div>
+
+  <section id="start">
+    <span class="kicker">Maatschappelijke betrokkenheid</span>
+    <h1>Samen voor de Buurt</h1>
+    <p class="lead">Een quiz voor het hele gezin over je inzetten voor anderen: in de buurt, op school en in de samenleving.</p>
+    <ul class="steps">
+      <li><b>1.</b> Lees de vraag hardop voor, bijvoorbeeld in de auto of aan het ontbijt.</li>
+      <li><b>2.</b> Iedereen zegt eerst zijn antwoord. Kies dan samen.</li>
+      <li><b>3.</b> Na elke vraag is er een <b>praat samen</b>-vraag. Neem er even de tijd voor.</li>
+    </ul>
+    <button class="btn" id="go">Start de quiz</button>
+    <p style="font-size:14px;color:var(--muted);margin-top:12px;text-align:center">10 vragen · ongeveer 10 minuten</p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top"><span id="count">Vraag 1 van 10</span><span id="pts">0 punten</span></div>
+    <div class="bar"><span id="progress" style="width:0%"></span></div>
+    <span class="cat" id="cat"></span>
+    <h2 id="question"></h2>
+    <div class="opts" id="opts"></div>
+    <div id="after" hidden>
+      <div class="feedback"><div class="verdict" id="verdict"></div><div id="explain"></div></div>
+      <div class="talk"><b>Praat samen</b><span id="talk"></span></div>
+      <button class="btn" id="next">Volgende vraag</button>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <h1>Goed gedaan!</h1>
+    <p class="score" id="final"></p>
+    <p id="finalText" class="lead"></p>
+    <div class="task">
+      <b>Gezinsopdracht voor deze week</b>
+      <p style="margin:6px 0 0">Doe deze week samen één goede daad voor de buurt: help een buur, ruim een stukje straat op of breng iets lekkers naar iemand die alleen woont. Praat daarna over hoe het voelde.</p>
+    </div>
+    <div class="stack">
+      <a class="btn" id="share" href="#" target="_blank" rel="noopener">Deel met een ander gezin via WhatsApp</a>
+      <button class="btn ghost" id="again">Nog een keer spelen</button>
+    </div>
+    <h3>Meer familiequizzen</h3>
+    <p style="color:var(--muted)">Speel nog een quiz en praat samen verder.</p>
+    <nav class="more" aria-label="Meer familiequizzen">
+      <a href="./" data-quiz="samen-burger-zijn"><span class="dot" style="background:#377E3F"></span><span><span class="t">Samen Burger Zijn</span><span class="s">Suriname, onze rechten en plichten</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="./waarden-normen.html" data-quiz="waarden-normen"><span class="dot" style="background:#B40A2D"></span><span><span class="t">Waarden &amp; Normen</span><span class="s">Wat vinden wij belangrijk, en hoe gedragen we ons?</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="./samen-in-huis.html" data-quiz="samen-in-huis"><span class="dot" style="background:#ECC81D"></span><span><span class="t">Samen in Huis</span><span class="s">Helpen in het huishouden</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="./onze-natuur.html" data-quiz="onze-natuur"><span class="dot" style="background:#1F3A2B"></span><span><span class="t">Onze Natuur</span><span class="s">Het groene Suriname</span></span><span class="arrow" aria-hidden="true">→</span></a>
+    </nav>
+  </section>
+
+  <footer>Een product van Burgerschap Academie Suriname · Luminary Talent Academy NV</footer>
+</main>
+
+<script>
+const QUIZ = {"id": "samen-voor-de-buurt", "title": "Samen voor de Buurt", "cats": {"buurt": {"label": "Onze buurt", "bg": "#377E3F", "fg": "#fff"}, "helpen": {"label": "Elkaar helpen", "bg": "#B40A2D", "fg": "#fff"}, "meedoen": {"label": "Meedoen", "bg": "#ECC81D", "fg": "#1b1b1b"}, "stem": {"label": "Je stem laten horen", "bg": "#1F3A2B", "fg": "#fff"}}, "questions": [{"cat": "buurt", "q": "Wat betekent maatschappelijk betrokken zijn?", "opts": ["Alleen voor jezelf zorgen", "Je inzetten voor anderen en voor je omgeving", "Veel volgers hebben op sociale media", "Altijd thuis blijven"], "a": 1, "why": "Maatschappelijk betrokken zijn betekent dat je meedenkt en meehelpt in je buurt, op school en in het land. Je kijkt verder dan alleen je eigen belang.", "talk": "Wie in onze familie of buurt zet zich vaak in voor anderen?"}, {"cat": "helpen", "q": "De buurvrouw is oud, woont alleen en is ziek. Wat kun je doen?", "opts": ["Niets, ze heeft vast familie", "Even langsgaan en vragen of ze iets nodig heeft, zoals boodschappen", "Alleen zwaaien als je haar ziet", "Wachten tot ze om hulp roept"], "a": 1, "why": "Een klein bezoekje of een boodschap kan veel betekenen voor iemand die alleen is. Zo zorgen we in de buurt voor elkaar.", "talk": "Wie in onze buurt kunnen wij deze week een bezoekje brengen?"}, {"cat": "helpen", "q": "Wat is vrijwilligerswerk?", "opts": ["Werk waar je heel veel geld voor krijgt", "Werk dat je zonder betaling doet om anderen te helpen", "Huiswerk voor school", "Werk dat alleen volwassenen mogen doen"], "a": 1, "why": "Vrijwilligers zetten zich in zonder betaald te worden, bijvoorbeeld in een kerk, moskee, mandir, sportclub of stichting. Ze maken de samenleving sterker.", "talk": "Bij welke organisatie zouden wij als gezin vrijwilligerswerk willen doen?"}, {"cat": "meedoen", "q": "Welk vrijwilligerswerk kunnen kinderen ook doen?", "opts": ["Meehelpen bij een schoonmaakactie in de buurt", "Een brug bouwen", "Een bedrijf leiden", "Niets, kinderen kunnen niet helpen"], "a": 0, "why": "Iedereen kan meedoen, ook kinderen. Samen met familie of school een buurt opruimen, kleding inzamelen of voorlezen aan jongere kinderen zijn mooie voorbeelden.", "talk": "Wat kan de jongste in ons gezin doen om iemand te helpen?"}, {"cat": "buurt", "q": "In jullie straat is een lantaarnpaal al weken kapot. Wat doe je?", "opts": ["Niets, het is niet jouw lamp", "Er een foto van maken en het melden bij de juiste instantie, bijvoorbeeld via het districtscommissariaat", "De lamp zelf proberen te repareren", "Erover klagen bij de buren en verder niets doen"], "a": 1, "why": "Een donkere straat is onveilig. Door het te melden help je de hele buurt. Samen met buren melden helpt vaak nog meer.", "talk": "Welk probleem in onze buurt zouden wij willen melden?"}, {"cat": "helpen", "q": "Een familie in de buurt is na een brand alles kwijt. Wat kan de gemeenschap doen?", "opts": ["Kijken en verder gaan met je dag", "Samen kleding, eten of geld inzamelen", "Er alleen over praten", "Wachten op de overheid"], "a": 1, "why": "Als een gemeenschap samenwerkt, kan zij veel betekenen voor mensen in nood. Ook een kleine bijdrage helpt.", "talk": "Wat kunnen wij missen om aan iemand in nood te geven?"}, {"cat": "meedoen", "q": "Waarom is het goed om in de buurt samen te werken met mensen van andere achtergronden?", "opts": ["Je leert van elkaar en staat samen sterker", "Dat is niet goed, je moet bij je eigen groep blijven", "Het maakt niets uit", "Alleen omdat het moet"], "a": 0, "why": "Suriname is rijk aan culturen. Als we samenwerken, delen we kennis en ideeën en bouwen we vertrouwen op. Zo wordt de buurt sterker.", "talk": "Van welke buren met een andere achtergrond hebben wij iets geleerd?"}, {"cat": "stem", "q": "Hoe kun je als leerling je mening laten horen over je school?", "opts": ["Via de leerlingenraad of een gesprek met de directie", "Door te spijbelen", "Door de muren te bekladden", "Het heeft geen zin, niemand luistert"], "a": 0, "why": "Op een respectvolle manier je mening geven is een belangrijk recht. Een leerlingenraad is een goede plek om te oefenen met meedenken en meebeslissen.", "talk": "Wat zou jij willen veranderen op je school of werk?"}, {"cat": "stem", "q": "Wat is een petitie?", "opts": ["Een soort feest", "Een verzoek met handtekeningen van veel mensen, bijvoorbeeld aan de overheid", "Een sollicitatiebrief", "Een rapport van school"], "a": 1, "why": "Met een petitie laten veel mensen samen zien dat ze iets belangrijk vinden. Het is een vreedzame manier om je stem te laten horen.", "talk": "Voor welk onderwerp zouden wij handtekeningen willen verzamelen?"}, {"cat": "stem", "q": "Je leest op sociale media een schokkend bericht over je wijk. Wat doe je eerst?", "opts": ["Meteen delen met iedereen", "Controleren of het klopt voordat je het deelt", "Een boze reactie plaatsen", "Het doorsturen naar alle groepsapps"], "a": 1, "why": "Niet alles wat online staat is waar. Een betrokken burger controleert eerst bij betrouwbare bronnen, zodat er geen paniek of onrust ontstaat door nepnieuws.", "talk": "Hoe controleren wij of een bericht echt waar is?"}]};
+const CATS = QUIZ.cats, QUESTIONS = QUIZ.questions;
+
+const $ = id => document.getElementById(id);
+let i = 0, score = 0;
+
+function show(id){ ['start','quiz','end'].forEach(s => $(s).hidden = (s !== id)); window.scrollTo(0,0); }
+
+function render(){
+  const item = QUESTIONS[i], c = CATS[item.cat];
+  $('count').textContent = 'Vraag ' + (i+1) + ' van ' + QUESTIONS.length;
+  $('pts').textContent = score + (score === 1 ? ' punt' : ' punten');
+  $('progress').style.width = (i / QUESTIONS.length * 100) + '%';
+  $('cat').textContent = c.label; $('cat').style.background = c.bg; $('cat').style.color = c.fg;
+  $('question').textContent = item.q;
+  $('opts').innerHTML = '';
+  item.opts.forEach((t, k) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.textContent = t;
+    b.addEventListener('click', () => answer(k));
+    $('opts').appendChild(b);
+  });
+  $('after').hidden = true;
+  $('next').textContent = i === QUESTIONS.length - 1 ? 'Bekijk de uitslag' : 'Volgende vraag';
+}
+
+function answer(k){
+  const item = QUESTIONS[i], btns = $('opts').children, ok = k === item.a;
+  [...btns].forEach((b, j) => { b.disabled = true; if (j === item.a) b.classList.add('right'); });
+  if (!ok) btns[k].classList.add('wrong'); else score++;
+  $('pts').textContent = score + (score === 1 ? ' punt' : ' punten');
+  $('verdict').textContent = ok ? 'Goed zo!' : 'Net niet. Het goede antwoord is: ' + item.opts[item.a];
+  $('verdict').style.color = ok ? 'var(--green)' : 'var(--red)';
+  $('explain').textContent = item.why;
+  $('talk').textContent = item.talk;
+  $('after').hidden = false;
+  track('vraag_beantwoord', {quiz: QUIZ.id, vraag: i + 1, goed: ok});
+  $('after').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+$('go').addEventListener('click', () => { i = 0; score = 0; show('quiz'); render(); track('quiz_gestart', {quiz: QUIZ.id}); });
+$('next').addEventListener('click', () => {
+  if (i < QUESTIONS.length - 1) { i++; render(); window.scrollTo(0,0); }
+  else finish();
+});
+$('again').addEventListener('click', () => { i = 0; score = 0; show('quiz'); render(); track('quiz_opnieuw', {quiz: QUIZ.id}); });
+
+function finish(){
+  $('progress').style.width = '100%';
+  $('final').textContent = score + ' / ' + QUESTIONS.length;
+  $('finalText').textContent = score >= 8 ? 'Wat een sterk gezin! Jullie weten hier echt veel van.'
+    : score >= 5 ? 'Mooi gedaan! Jullie weten al veel, en hebben vast goede gesprekken gevoerd.'
+    : 'Elke vraag is een begin van een goed gesprek. Speel hem gerust nog een keer.';
+  const msg = 'Wij speelden de BAS Familiequiz "' + QUIZ.title + '" en haalden ' + score + '/' + QUESTIONS.length + '! Speel jij ook mee met je gezin? ' + location.href;
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  show('end');
+  track('quiz_afgerond', {quiz: QUIZ.id, score: score});
+}
+$('share').addEventListener('click', () => track('quiz_gedeeld', {quiz: QUIZ.id}));
+document.querySelectorAll('.more a').forEach(a => a.addEventListener('click', () => track('andere_quiz_gekozen', {van: QUIZ.id, naar: a.dataset.quiz})));
+</script>
+</body>
+</html>

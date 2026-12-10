@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAS Familiequiz – Waarden &amp; Normen</title>
+<meta name="description" content="Een quiz voor het hele gezin over wat wij belangrijk vinden (waarden) en de afspraken over hoe we ons gedragen (normen).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+
+<!-- ===== TELLER (Google Analytics 4) ===== -->
+<script>
+  window.BAS_GA_ID = 'G-TZL2FZM8TR';
+  (function () {
+    var id = window.BAS_GA_ID;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    if (!id || id.indexOf('XXXX') !== -1) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', id, { anonymize_ip: true });
+  })();
+  function track(name, params) { try { gtag('event', name, params || {}); } catch (e) {} }
+</script>
+
+<style>
+  :root{
+    --green:#377E3F; --red:#B40A2D; --yellow:#ECC81D; --ink:#1b1b1b; --muted:#555;
+    --paper:#FBFAF6; --line:#E3E1DA; --dark:#1F3A2B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;font-size:17px;line-height:1.5}
+  main{max-width:560px;margin:0 auto;padding:24px 18px 48px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .logo{font-weight:800;font-size:28px;color:var(--green);letter-spacing:.04em}
+  .flag{position:relative;width:86px;height:16px;display:flex;flex-direction:column}
+  .flag i{display:block}
+  .flag svg{position:absolute;left:37px;top:2px}
+  .brand small{display:block;font-size:13px;color:var(--muted);line-height:1.2}
+  .kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  h1{font-size:34px;line-height:1.1;margin:0 0 12px}
+  h2{font-size:24px;line-height:1.25;margin:0 0 18px;text-wrap:balance}
+  h3{font-size:20px;margin:32px 0 12px}
+  p{margin:0 0 14px}
+  .lead{font-size:18px;color:#333}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer;width:100%;text-decoration:none;text-align:center}
+  .btn:focus-visible,.opt:focus-visible,.more a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
+  .steps{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:10px}
+  .steps li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .steps b{color:var(--green)}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .bar span{display:block;height:100%;background:var(--green);transition:width .3s}
+  .cat{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:8px;margin-bottom:12px}
+  .opts{display:grid;gap:10px;margin-bottom:18px}
+  .opt{text-align:left;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--green)}
+  .opt.right{border-color:var(--green);background:#EAF4EB}
+  .opt.wrong{border-color:var(--red);background:#FBEAEE}
+  .opt:disabled{cursor:default}
+  .feedback{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+  .feedback .verdict{font-weight:700;margin-bottom:6px}
+  .talk{background:var(--dark);color:#fff;border-radius:12px;padding:16px;margin-bottom:18px}
+  .talk b{color:var(--yellow);display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+  .score{font-size:56px;font-weight:800;color:var(--green);line-height:1;margin:8px 0 6px}
+  .task{background:#FFF8D9;border:1px solid #E9D98A;border-radius:12px;padding:16px;margin:20px 0}
+  .stack{display:grid;gap:10px}
+  .more{display:grid;gap:10px}
+  .more a{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+  .more a:hover{border-color:var(--green)}
+  .more .dot{flex:0 0 12px;height:40px;border-radius:6px}
+  .more .t{display:block;font-weight:700;font-size:17px;line-height:1.2}
+  .more .s{display:block;font-size:14px;color:var(--muted)}
+  .more .arrow{margin-left:auto;color:var(--green);font-weight:700}
+  footer{margin-top:40px;font-size:13px;color:var(--muted);text-align:center}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div>
+      <div class="logo">BAS</div>
+      <div class="flag" aria-hidden="true">
+        <i style="background:#377E3F;height:3px"></i><i style="background:#fff;height:2px"></i><i style="background:#B40A2D;height:6px"></i><i style="background:#fff;height:2px"></i><i style="background:#377E3F;height:3px"></i>
+        <svg width="12" height="12" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z" fill="#ECC81D"/></svg>
+      </div>
+    </div>
+    <small>Burgerschap Academie Suriname<br>Familiequiz</small>
+  </div>
+
+  <section id="start">
+    <span class="kicker">Wat vinden wij belangrijk, en hoe gedragen we ons?</span>
+    <h1>Waarden &amp; Normen</h1>
+    <p class="lead">Een quiz voor het hele gezin over wat wij belangrijk vinden (waarden) en de afspraken over hoe we ons gedragen (normen).</p>
+    <ul class="steps">
+      <li><b>1.</b> Lees de vraag hardop voor, bijvoorbeeld in de auto of aan het ontbijt.</li>
+      <li><b>2.</b> Iedereen zegt eerst zijn antwoord. Kies dan samen.</li>
+      <li><b>3.</b> Na elke vraag is er een <b>praat samen</b>-vraag. Neem er even de tijd voor.</li>
+    </ul>
+    <button class="btn" id="go">Start de quiz</button>
+    <p style="font-size:14px;color:var(--muted);margin-top:12px;text-align:center">10 vragen · ongeveer 10 minuten</p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top"><span id="count">Vraag 1 van 10</span><span id="pts">0 punten</span></div>
+    <div class="bar"><span id="progress" style="width:0%"></span></div>
+    <span class="cat" id="cat"></span>
+    <h2 id="question"></h2>
+    <div class="opts" id="opts"></div>
+    <div id="after" hidden>
+      <div class="feedback"><div class="verdict" id="verdict"></div><div id="explain"></div></div>
+      <div class="talk"><b>Praat samen</b><span id="talk"></span></div>
+      <button class="btn" id="next">Volgende vraag</button>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <h1>Goed gedaan!</h1>
+    <p class="score" id="final"></p>
+    <p id="finalText" class="lead"></p>
+    <div class="task">
+      <b>Gezinsopdracht voor deze week</b>
+      <p style="margin:6px 0 0">Kies samen één waarde voor deze week, bijvoorbeeld respect of eerlijkheid. Schrijf hem op een briefje op de koelkast en vertel elkaar elke avond wanneer je die waarde hebt gezien.</p>
+    </div>
+    <div class="stack">
+      <a class="btn" id="share" href="#" target="_blank" rel="noopener">Deel met een ander gezin via WhatsApp</a>
+      <button class="btn ghost" id="again">Nog een keer spelen</button>
+    </div>
+    <h3>Meer familiequizzen</h3>
+    <p style="color:var(--muted)">Speel nog een quiz en praat samen verder.</p>
+    <nav class="more" aria-label="Meer familiequizzen">
+      <a href="./" data-quiz="samen-burger-zijn"><span class="dot" style="background:#377E3F"></span><span><span class="t">Samen Burger Zijn</span><span class="s">Suriname, onze rechten en plichten</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="./samen-in-huis.html" data-quiz="samen-in-huis"><span class="dot" style="background:#ECC81D"></span><span><span class="t">Samen in Huis</span><span class="s">Helpen in het huishouden</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="./onze-natuur.html" data-quiz="onze-natuur"><span class="dot" style="background:#1F3A2B"></span><span><span class="t">Onze Natuur</span><span class="s">Het groene Suriname</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="./samen-voor-de-buurt.html" data-quiz="samen-voor-de-buurt"><span class="dot" style="background:#377E3F"></span><span><span class="t">Samen voor de Buurt</span><span class="s">Maatschappelijke betrokkenheid</span></span><span class="arrow" aria-hidden="true">→</span></a>
+    </nav>
+  </section>
+
+  <footer>Een product van Burgerschap Academie Suriname · Luminary Talent Academy NV</footer>
+</main>
+
+<script>
+const QUIZ = {"id": "waarden-normen", "title": "Waarden & Normen", "cats": {"waarden": {"label": "Waarden", "bg": "#377E3F", "fg": "#fff"}, "normen": {"label": "Normen", "bg": "#B40A2D", "fg": "#fff"}, "thuis": {"label": "Thuis", "bg": "#ECC81D", "fg": "#1b1b1b"}, "buiten": {"label": "Buiten en online", "bg": "#1F3A2B", "fg": "#fff"}}, "questions": [{"cat": "waarden", "q": "Wat is een waarde?", "opts": ["Een regel die je moet volgen", "Iets wat wij heel belangrijk vinden, zoals eerlijkheid", "De prijs van iets in de winkel", "Een cijfer op je rapport"], "a": 1, "why": "Een waarde is iets wat je diep belangrijk vindt, zoals eerlijkheid, respect of zorg voor elkaar. Waarden zijn de basis van hoe we leven.", "talk": "Welke drie waarden vinden wij als gezin het belangrijkst?"}, {"cat": "normen", "q": "Wat is een norm?", "opts": ["Een afspraak over hoe we ons gedragen", "Een gevoel dat je hebt", "Een soort sport", "Een wet die alleen voor volwassenen geldt"], "a": 0, "why": "Een norm is een afspraak of regel over gedrag. Normen horen bij waarden: bij de waarde respect hoort bijvoorbeeld de norm dat je mensen groet.", "talk": "Welke normen hebben wij thuis die bij respect horen?"}, {"cat": "normen", "q": "Bij welke waarde hoort de norm \"Je groet de buren als je ze ziet\"?", "opts": ["Respect", "Snelheid", "Geld", "Winnen"], "a": 0, "why": "Groeten laat zien dat je de ander ziet en waardeert. Het is een kleine norm die bij de grote waarde respect hoort.", "talk": "Hoe groeten wij in onze familie: met een hand, een kus, of in welke taal?"}, {"cat": "waarden", "q": "Je vindt een portemonnee met geld op straat. Wat doe je?", "opts": ["Het geld houden, niemand ziet het", "Alleen het geld pakken en de portemonnee laten liggen", "De eigenaar zoeken of de portemonnee afgeven bij de politie", "Hem in de vuilnisbak gooien"], "a": 2, "why": "Eerlijkheid betekent ook eerlijk zijn als niemand kijkt. Denk eraan hoe blij jij zou zijn als iemand jouw portemonnee terugbracht.", "talk": "Wanneer was het voor jou moeilijk om eerlijk te zijn? Wat heb je toen gedaan?"}, {"cat": "normen", "q": "In veel Surinaamse huizen doe je je schoenen uit voordat je binnenkomt. Wat leert ons dat?", "opts": ["Dat normen per plek kunnen verschillen", "Dat schoenen niet belangrijk zijn", "Dat iedereen overal dezelfde regels heeft", "Dat je nooit schoenen mag dragen"], "a": 0, "why": "In het ene huis of gebedshuis doe je je schoenen uit, in een winkel niet. Normen verschillen per plek en per familie. De waarde erachter, respect voor het huis van een ander, blijft hetzelfde.", "talk": "Welke gewoontes zijn bij ons thuis anders dan bij vrienden of familie?"}, {"cat": "thuis", "q": "Je hebt beloofd oma te helpen, maar vrienden vragen je om te komen spelen. Wat doe je?", "opts": ["Je gaat spelen en zegt niets tegen oma", "Je houdt je belofte en spreekt een andere keer af met je vrienden", "Je zegt tegen oma dat je ziek bent", "Je helpt oma maar heel kort en snel"], "a": 1, "why": "Betrouwbaar zijn betekent dat anderen op je kunnen rekenen. Een belofte nakomen is een manier om respect en liefde te tonen.", "talk": "Welke belofte heeft iemand in ons gezin onlangs goed nagekomen?"}, {"cat": "thuis", "q": "Iemand helpt je met je huiswerk. Wat zeg je?", "opts": ["Niets, dat is normaal", "Dank je wel, of grantangi", "Eindelijk!", "Waarom pas nu?"], "a": 1, "why": "Dankbaarheid is een waarde die je laat zien met kleine woorden. In Suriname bedanken we elkaar in veel talen, zoals \"dank je wel\" en \"grantangi\".", "talk": "Hoe zeg je \"dank je wel\" in de talen die wij in de familie spreken?"}, {"cat": "buiten", "q": "In de bus staat een oudere vrouw en alle plekken zijn bezet. Wat doe je?", "opts": ["Je blijft zitten, jij was er eerst", "Je biedt haar jouw plek aan", "Je doet alsof je haar niet ziet", "Je vraagt iemand anders om op te staan"], "a": 1, "why": "Zorg en respect voor ouderen is een belangrijke waarde in Suriname. Je plek aanbieden is een norm die daarbij hoort.", "talk": "Hoe laten wij als gezin zien dat we ouderen respecteren?"}, {"cat": "buiten", "q": "Iemand zet een gemene foto van een klasgenoot in de groepsapp. Wat doe je?", "opts": ["Doorsturen, het is grappig", "Een lachend emoji sturen", "Niet doorsturen, het melden aan een volwassene en de klasgenoot steunen", "De groep verlaten en niets zeggen"], "a": 2, "why": "Online gelden dezelfde waarden als in het echt. Wat je niet in iemands gezicht zou zeggen, deel je ook niet online. Door te melden bescherm je een ander.", "talk": "Welke afspraken hebben wij thuis over telefoons en sociale media?"}, {"cat": "waarden", "q": "Welke uitspraak klopt?", "opts": ["Normen kunnen veranderen met de tijd, waarden zoals respect blijven vaak hetzelfde", "Normen veranderen nooit", "Waarden en normen zijn precies hetzelfde", "Alleen ouders hebben waarden"], "a": 0, "why": "Vroeger waren sommige regels anders dan nu, bijvoorbeeld over kleding of telefoons. Maar waarden zoals respect, eerlijkheid en zorg blijven belangrijk.", "talk": "Welke regel was anders toen opa en oma jong waren?"}]};
+const CATS = QUIZ.cats, QUESTIONS = QUIZ.questions;
+
+const $ = id => document.getElementById(id);
+let i = 0, score = 0;
+
+function show(id){ ['start','quiz','end'].forEach(s => $(s).hidden = (s !== id)); window.scrollTo(0,0); }
+
+function render(){
+  const item = QUESTIONS[i], c = CATS[item.cat];
+  $('count').textContent = 'Vraag ' + (i+1) + ' van ' + QUESTIONS.length;
+  $('pts').textContent = score + (score === 1 ? ' punt' : ' punten');
+  $('progress').style.width = (i / QUESTIONS.length * 100) + '%';
+  $('cat').textContent = c.label; $('cat').style.background = c.bg; $('cat').style.color = c.fg;
+  $('question').textContent = item.q;
+  $('opts').innerHTML = '';
+  item.opts.forEach((t, k) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.textContent = t;
+    b.addEventListener('click', () => answer(k));
+    $('opts').appendChild(b);
+  });
+  $('after').hidden = true;
+  $('next').textContent = i === QUESTIONS.length - 1 ? 'Bekijk de uitslag' : 'Volgende vraag';
+}
+
+function answer(k){
+  const item = QUESTIONS[i], btns = $('opts').children, ok = k === item.a;
+  [...btns].forEach((b, j) => { b.disabled = true; if (j === item.a) b.classList.add('right'); });
+  if (!ok) btns[k].classList.add('wrong'); else score++;
+  $('pts').textContent = score + (score === 1 ? ' punt' : ' punten');
+  $('verdict').textContent = ok ? 'Goed zo!' : 'Net niet. Het goede antwoord is: ' + item.opts[item.a];
+  $('verdict').style.color = ok ? 'var(--green)' : 'var(--red)';
+  $('explain').textContent = item.why;
+  $('talk').textContent = item.talk;
+  $('after').hidden = false;
+  track('vraag_beantwoord', {quiz: QUIZ.id, vraag: i + 1, goed: ok});
+  $('after').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+$('go').addEventListener('click', () => { i = 0; score = 0; show('quiz'); render(); track('quiz_gestart', {quiz: QUIZ.id}); });
+$('next').addEventListener('click', () => {
+  if (i < QUESTIONS.length - 1) { i++; render(); window.scrollTo(0,0); }
+  else finish();
+});
+$('again').addEventListener('click', () => { i = 0; score = 0; show('quiz'); render(); track('quiz_opnieuw', {quiz: QUIZ.id}); });
+
+function finish(){
+  $('progress').style.width = '100%';
+  $('final').textContent = score + ' / ' + QUESTIONS.length;
+  $('finalText').textContent = score >= 8 ? 'Wat een sterk gezin! Jullie weten hier echt veel van.'
+    : score >= 5 ? 'Mooi gedaan! Jullie weten al veel, en hebben vast goede gesprekken gevoerd.'
+    : 'Elke vraag is een begin van een goed gesprek. Speel hem gerust nog een keer.';
+  const msg = 'Wij speelden de BAS Familiequiz "' + QUIZ.title + '" en haalden ' + score + '/' + QUESTIONS.length + '! Speel jij ook mee met je gezin? ' + location.href;
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  show('end');
+  track('quiz_afgerond', {quiz: QUIZ.id, score: score});
+}
+$('share').addEventListener('click', () => track('quiz_gedeeld', {quiz: QUIZ.id}));
+document.querySelectorAll('.more a').forEach(a => a.addEventListener('click', () => track('andere_quiz_gekozen', {van: QUIZ.id, naar: a.dataset.quiz})));
+</script>
+</body>
+</html>
