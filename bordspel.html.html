@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAS Bordspel – Samen naar Huis</title>
+<meta name="description" content="Een online bordspel van Burgerschap Academie Suriname: speel in teams, elk op je eigen telefoon, en beantwoord burgerschapsvragen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+
+<script>
+  /* ===== INSTELLINGEN =====
+     1. Google Analytics: je meet-ID (staat al goed).
+     2. Firebase: plak hier je firebaseConfig om online samen te spelen.
+        Zolang hier null staat, werkt het spel in TESTMODUS:
+        alleen in meerdere tabbladen op hetzelfde toestel. */
+  window.BAS_GA_ID = 'G-TZL2FZM8TR';
+  window.FIREBASE_CONFIG = {
+    databaseURL: "https://bas-bordspel-default-rtdb.firebaseio.com",
+    projectId: "bas-bordspel",
+    authDomain: "bas-bordspel.firebaseapp.com"
+  };
+
+  (function () {
+    var id = window.BAS_GA_ID;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    if (!id || id.indexOf('XXXX') !== -1) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', id, { anonymize_ip: true });
+  })();
+  function track(name, params) { try { gtag('event', name, params || {}); } catch (e) {} }
+</script>
+
+<style>
+  :root{--green:#377E3F;--red:#B40A2D;--yellow:#ECC81D;--blue:#1F5AA6;--ink:#1b1b1b;--muted:#555;--paper:#FBFAF6;--line:#E3E1DA;--dark:#1F3A2B}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;font-size:17px;line-height:1.5}
+  main{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .logo{font-weight:800;font-size:26px;color:var(--green);letter-spacing:.04em}
+  .flag{position:relative;width:80px;height:15px;display:flex;flex-direction:column}
+  .flag i{display:block}
+  .flag svg{position:absolute;left:34px;top:2px}
+  .brand small{display:block;font-size:13px;color:var(--muted);line-height:1.2}
+  h1{font-size:32px;line-height:1.1;margin:0 0 10px}
+  h2{font-size:22px;line-height:1.25;margin:0 0 12px;text-wrap:balance}
+  p{margin:0 0 12px}
+  .lead{font-size:18px;color:#333}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer;width:100%;text-decoration:none;text-align:center}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
+  .btn:focus-visible,.opt:focus-visible,input:focus-visible,.pawn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .stack{display:grid;gap:10px}
+  label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+  input[type=text]{width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:18px;background:#fff}
+  input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .notice{background:#FFF8D9;border:1px solid #E9D98A;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+  .err{color:var(--red);font-weight:600;min-height:1.5em}
+  .bigcode{font-size:44px;font-weight:800;letter-spacing:.25em;text-align:center;color:var(--green);margin:4px 0 8px}
+  .teams{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .teams li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .chip{width:22px;height:22px;border-radius:50%;flex:0 0 22px;border:2px solid rgba(0,0,0,.15)}
+  .you{margin-left:auto;font-size:13px;color:var(--muted)}
+  /* board */
+  .board{display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:2px;width:100%;max-width:520px;aspect-ratio:1;margin:0 auto 12px;background:var(--paper);touch-action:manipulation}
+  .cell{position:relative;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;min-width:0;min-height:0}
+  .cell.track{background:#fff;border:1px solid #CFCCC3}
+  .cell.q{background:#FFF3B0;border:1px solid #D9B800}
+  .cell.q::before{content:"?";position:absolute;font-weight:800;color:#8a6d00;font-size:clamp(10px,3vw,16px);opacity:.75}
+  .cell.center{border-radius:8px;background:conic-gradient(var(--green) 0 25%,var(--red) 0 50%,#D9B300 0 75%,var(--blue) 0)}
+  .pawn{position:relative;z-index:1;width:72%;height:72%;max-width:30px;max-height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);padding:0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,2.4vw,12px);font-weight:800;color:#fff}
+  .cell .pawn+.pawn{width:46%;height:46%}
+  .pawn.pick{animation:pulse 1s infinite;cursor:pointer;outline:3px solid var(--ink)}
+  @keyframes pulse{50%{transform:scale(1.15)}}
+  .status{display:grid;gap:10px}
+  .turn{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+  .msg{color:#333;min-height:1.5em}
+  .die{width:64px;height:64px;border-radius:14px;background:#fff;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;flex:0 0 64px}
+  .row{display:flex;align-items:center;gap:12px}
+  .scores{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+  .scores span{display:inline-flex;align-items:center;gap:6px}
+  /* question */
+  .overlay{position:fixed;inset:0;background:rgba(20,25,20,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:10px}
+  .sheet{background:var(--paper);border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+  .topic{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:8px;background:var(--dark);color:#fff;margin-bottom:10px}
+  .opts{display:grid;gap:8px;margin-bottom:14px}
+  .opt{text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+  .opt:disabled{cursor:default}
+  .opt.right{border-color:var(--green);background:#EAF4EB}
+  .opt.wrong{border-color:var(--red);background:#FBEAEE}
+  .verdict{font-weight:700;margin-bottom:6px}
+  footer{margin-top:34px;font-size:13px;color:var(--muted);text-align:center}
+  [hidden]{display:none!important}
+  .rules{padding-left:20px;margin:0 0 12px}
+  .rules li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div>
+      <div class="logo">BAS</div>
+      <div class="flag" aria-hidden="true">
+        <i style="background:#377E3F;height:3px"></i><i style="background:#fff;height:2px"></i><i style="background:#B40A2D;height:5px"></i><i style="background:#fff;height:2px"></i><i style="background:#377E3F;height:3px"></i>
+        <svg width="11" height="11" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z" fill="#ECC81D"/></svg>
+      </div>
+    </div>
+    <small>Burgerschap Academie Suriname<br>Bordspel</small>
+  </div>
+
+  <div class="notice" id="testmode" hidden><b>Testmodus.</b> Er is nog geen online verbinding ingesteld. Je kunt het spel nu testen in meerdere tabbladen op dit toestel.</div>
+
+  <!-- HOME -->
+  <section id="home">
+    <h1>Samen naar Huis</h1>
+    <p class="lead">Een bordspel voor teams. Breng je pionnen als eerste naar het midden, en beantwoord onderweg vragen over burgerschap.</p>
+    <div class="stack" style="margin:18px 0">
+      <div>
+        <label for="name">Jullie teamnaam</label>
+        <input type="text" id="name" maxlength="20" placeholder="Bijv. Familie Pinas" autocomplete="off">
+      </div>
+      <button class="btn" id="create">Nieuw spel starten</button>
+      <div class="card stack">
+        <div>
+          <label for="code">Meedoen met een spelcode</label>
+          <input type="text" id="code" class="code" maxlength="4" placeholder="ABCD" autocomplete="off">
+        </div>
+        <button class="btn ghost" id="join">Meedoen</button>
+      </div>
+      <p class="err" id="homeErr" role="alert"></p>
+    </div>
+    <details class="card">
+      <summary style="font-weight:700;cursor:pointer">Hoe werkt het spel?</summary>
+      <ul class="rules" style="margin-top:10px">
+        <li>Elk team speelt op één telefoon. Er doen 2 tot 4 teams mee.</li>
+        <li>Eén team start een nieuw spel en deelt de spelcode. De andere teams doen mee met die code.</li>
+        <li>Je hebt een <b>6</b> nodig om een pion uit huis te halen. Met een 6 mag je nog een keer gooien.</li>
+        <li>Kom je op het vakje van een ander team? Dan gaat die pion terug naar huis. Op een startvakje ben je veilig.</li>
+        <li>Op een <b>?</b>-vakje krijgt je team een vraag. Goed: <b>3 stappen vooruit</b>. Fout: <b>2 stappen terug</b>.</li>
+        <li>Het team dat als eerste beide pionnen in het midden heeft, wint.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="lobby" hidden>
+    <h2>Wachten op teams</h2>
+    <p>Deel deze spelcode met de andere teams:</p>
+    <div class="bigcode" id="lobbyCode"></div>
+    <a class="btn ghost" id="shareCode" href="#" target="_blank" rel="noopener" style="margin-bottom:16px">Stuur de code via WhatsApp</a>
+    <ul class="teams" id="lobbyTeams"></ul>
+    <p style="font-size:14px;color:var(--muted);margin-top:10px" id="lobbyHint"></p>
+    <button class="btn" id="start" hidden>Start het spel</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" hidden>
+    <div class="board" id="board" aria-label="Speelbord"></div>
+    <div class="status">
+      <div class="row">
+        <div class="die" id="die" aria-live="polite">–</div>
+        <div style="min-width:0">
+          <div class="turn"><span class="chip" id="turnChip"></span><span id="turnName"></span></div>
+          <div class="msg" id="msg" aria-live="polite"></div>
+        </div>
+      </div>
+      <div id="actions" class="stack"></div>
+      <div class="scores" id="scores"></div>
+      <p style="font-size:13px;color:var(--muted);margin:0">Spelcode: <b id="gameCode"></b></p>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section id="done" hidden>
+    <h1 id="winTitle"></h1>
+    <p class="lead">Gefeliciteerd! Praat samen na: welke vraag vonden jullie het moeilijkst, en wat hebben jullie geleerd?</p>
+    <div class="stack" style="margin-top:16px">
+      <a class="btn" href="./">Speel ook de familiequizzen</a>
+      <button class="btn ghost" id="newGame">Nieuw spel</button>
+    </div>
+  </section>
+
+  <footer>Een product van Burgerschap Academie Suriname · Luminary Talent Academy NV</footer>
+</main>
+
+<div class="overlay" id="qbox" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qText">
+    <span class="topic" id="qTopic"></span>
+    <h2 id="qText"></h2>
+    <p id="qWho" style="font-weight:600"></p>
+    <div class="opts" id="qOpts"></div>
+    <div id="qAfter" hidden>
+      <div class="verdict" id="qVerdict"></div>
+      <p id="qWhy"></p>
+    </div>
+    <div id="qActions"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Sinds wanneer is Suriname een onafhankelijk land?", "opts": ["1 juli 1863", "25 november 1975", "25 februari 1980", "30 september 1987"], "a": 1, "why": "Op 25 november 1975 werd Suriname onafhankelijk van Nederland. Daarom vieren we elk jaar op 25 november Onafhankelijkheidsdag (Srefidensi).", "topic": "Samen Burger Zijn"}, {"q": "Waar staat de gele ster in onze vlag voor?", "opts": ["De zon die altijd schijnt", "Het goud uit onze bodem", "De eenheid van alle bevolkingsgroepen en een gouden toekomst", "De hoofdstad Paramaribo"], "a": 2, "why": "De gele ster staat voor de eenheid van alle bevolkingsgroepen en een gouden toekomst. Groen staat voor vruchtbaarheid en hoop, wit voor recht en vrijheid, en rood voor vooruitgang en liefde.", "topic": "Samen Burger Zijn"}, {"q": "Wat herdenken en vieren we op 1 juli, Keti Koti?", "opts": ["De afschaffing van de slavernij in 1863", "De eerste verkiezingen", "De bouw van de Jules Wijdenboschbrug", "Het begin van het schooljaar"], "a": 0, "why": "Keti Koti betekent \"de ketenen zijn gebroken\". Op 1 juli 1863 werd de slavernij in Suriname afgeschaft. Op 9 augustus vieren we de Dag der Inheemsen.", "topic": "Samen Burger Zijn"}, {"q": "Vanaf welke leeftijd mag je in Suriname stemmen bij de verkiezingen?", "opts": ["16 jaar", "18 jaar", "21 jaar", "25 jaar"], "a": 1, "why": "Vanaf 18 jaar mag je stemmen. Met je stem kies je mee wie in De Nationale Assemblee komt.", "topic": "Samen Burger Zijn"}, {"q": "Hoeveel leden heeft De Nationale Assemblee (DNA)?", "opts": ["21", "35", "51", "101"], "a": 2, "why": "De Nationale Assemblee heeft 51 leden. Zij maken samen wetten, controleren de regering en kiezen de president.", "topic": "Samen Burger Zijn"}, {"q": "Waarvoor gebruikt de overheid het belastinggeld dat mensen en bedrijven betalen?", "opts": ["Alleen voor de salarissen van ministers", "Voor scholen, wegen, ziekenhuizen en veiligheid", "Om aan andere landen te geven", "Het geld wordt bewaard en niet gebruikt"], "a": 1, "why": "Met belastinggeld betaalt de overheid zaken die we samen gebruiken, zoals scholen, wegen, zorg en politie. Daarom is belasting betalen een plicht van ondernemers en werkenden.", "topic": "Samen Burger Zijn"}, {"q": "Een klasgenoot spreekt thuis een andere taal en wordt daarom uitgelachen. Wat doe jij?", "opts": ["Meelachen, het is maar een grapje", "Niets zeggen, het is niet mijn zaak", "Opkomen voor de klasgenoot en het vertellen aan de leerkracht", "Zelf ook niet meer met die klasgenoot praten"], "a": 2, "why": "In Suriname spreken we veel talen: Nederlands, Sranantongo, Sarnami, Javaans, Saramaccaans, Chinees en meer. Al die talen horen bij ons. Een goede burger komt op voor een ander.", "topic": "Samen Burger Zijn"}, {"q": "Waarom is het goed om iets te kopen bij een lokale ondernemer?", "opts": ["Het geld blijft in onze gemeenschap en er komen banen bij", "Omdat het altijd goedkoper is", "Omdat je dan geen bon hoeft te krijgen", "Het maakt geen verschil"], "a": 0, "why": "Als je lokaal koopt, blijft het geld in Suriname. Ondernemers kunnen dan groeien en mensen in dienst nemen. Zo help je de hele gemeenschap vooruit.", "topic": "Samen Burger Zijn"}, {"q": "Er ligt al weken vuil langs de weg bij de school. Wat is de beste aanpak?", "opts": ["Wachten tot iemand anders het oplost", "Klagen op sociale media en verder niets doen", "Samen met buren opruimen en het melden bij het districtscommissariaat", "Er zelf ook iets bij gooien"], "a": 2, "why": "Een actieve burger wacht niet af. Je pakt aan wat je zelf kunt doen, en je meldt het probleem bij de juiste instantie, zodat het niet steeds terugkomt.", "topic": "Samen Burger Zijn"}, {"q": "Welke van deze dingen is een PLICHT van iedere burger?", "opts": ["Je mening zeggen", "Je houden aan de wet", "Lid worden van een vereniging", "Op vakantie gaan"], "a": 1, "why": "Je mening zeggen en lid worden van een vereniging zijn rechten: het mag, maar het hoeft niet. Je houden aan de wet is een plicht voor iedereen. Rechten en plichten horen bij elkaar.", "topic": "Samen Burger Zijn"}, {"q": "Wat is een waarde?", "opts": ["Een regel die je moet volgen", "Iets wat wij heel belangrijk vinden, zoals eerlijkheid", "De prijs van iets in de winkel", "Een cijfer op je rapport"], "a": 1, "why": "Een waarde is iets wat je diep belangrijk vindt, zoals eerlijkheid, respect of zorg voor elkaar. Waarden zijn de basis van hoe we leven.", "topic": "Waarden & Normen"}, {"q": "Wat is een norm?", "opts": ["Een afspraak over hoe we ons gedragen", "Een gevoel dat je hebt", "Een soort sport", "Een wet die alleen voor volwassenen geldt"], "a": 0, "why": "Een norm is een afspraak of regel over gedrag. Normen horen bij waarden: bij de waarde respect hoort bijvoorbeeld de norm dat je mensen groet.", "topic": "Waarden & Normen"}, {"q": "Bij welke waarde hoort de norm \"Je groet de buren als je ze ziet\"?", "opts": ["Respect", "Snelheid", "Geld", "Winnen"], "a": 0, "why": "Groeten laat zien dat je de ander ziet en waardeert. Het is een kleine norm die bij de grote waarde respect hoort.", "topic": "Waarden & Normen"}, {"q": "Je vindt een portemonnee met geld op straat. Wat doe je?", "opts": ["Het geld houden, niemand ziet het", "Alleen het geld pakken en de portemonnee laten liggen", "De eigenaar zoeken of de portemonnee afgeven bij de politie", "Hem in de vuilnisbak gooien"], "a": 2, "why": "Eerlijkheid betekent ook eerlijk zijn als niemand kijkt. Denk eraan hoe blij jij zou zijn als iemand jouw portemonnee terugbracht.", "topic": "Waarden & Normen"}, {"q": "In veel Surinaamse huizen doe je je schoenen uit voordat je binnenkomt. Wat leert ons dat?", "opts": ["Dat normen per plek kunnen verschillen", "Dat schoenen niet belangrijk zijn", "Dat iedereen overal dezelfde regels heeft", "Dat je nooit schoenen mag dragen"], "a": 0, "why": "In het ene huis of gebedshuis doe je je schoenen uit, in een winkel niet. Normen verschillen per plek en per familie. De waarde erachter, respect voor het huis van een ander, blijft hetzelfde.", "topic": "Waarden & Normen"}, {"q": "Je hebt beloofd oma te helpen, maar vrienden vragen je om te komen spelen. Wat doe je?", "opts": ["Je gaat spelen en zegt niets tegen oma", "Je houdt je belofte en spreekt een andere keer af met je vrienden", "Je zegt tegen oma dat je ziek bent", "Je helpt oma maar heel kort en snel"], "a": 1, "why": "Betrouwbaar zijn betekent dat anderen op je kunnen rekenen. Een belofte nakomen is een manier om respect en liefde te tonen.", "topic": "Waarden & Normen"}, {"q": "Iemand helpt je met je huiswerk. Wat zeg je?", "opts": ["Niets, dat is normaal", "Dank je wel, of grantangi", "Eindelijk!", "Waarom pas nu?"], "a": 1, "why": "Dankbaarheid is een waarde die je laat zien met kleine woorden. In Suriname bedanken we elkaar in veel talen, zoals \"dank je wel\" en \"grantangi\".", "topic": "Waarden & Normen"}, {"q": "In de bus staat een oudere vrouw en alle plekken zijn bezet. Wat doe je?", "opts": ["Je blijft zitten, jij was er eerst", "Je biedt haar jouw plek aan", "Je doet alsof je haar niet ziet", "Je vraagt iemand anders om op te staan"], "a": 1, "why": "Zorg en respect voor ouderen is een belangrijke waarde in Suriname. Je plek aanbieden is een norm die daarbij hoort.", "topic": "Waarden & Normen"}, {"q": "Iemand zet een gemene foto van een klasgenoot in de groepsapp. Wat doe je?", "opts": ["Doorsturen, het is grappig", "Een lachend emoji sturen", "Niet doorsturen, het melden aan een volwassene en de klasgenoot steunen", "De groep verlaten en niets zeggen"], "a": 2, "why": "Online gelden dezelfde waarden als in het echt. Wat je niet in iemands gezicht zou zeggen, deel je ook niet online. Door te melden bescherm je een ander.", "topic": "Waarden & Normen"}, {"q": "Welke uitspraak klopt?", "opts": ["Normen kunnen veranderen met de tijd, waarden zoals respect blijven vaak hetzelfde", "Normen veranderen nooit", "Waarden en normen zijn precies hetzelfde", "Alleen ouders hebben waarden"], "a": 0, "why": "Vroeger waren sommige regels anders dan nu, bijvoorbeeld over kleding of telefoons. Maar waarden zoals respect, eerlijkheid en zorg blijven belangrijk.", "topic": "Waarden & Normen"}, {"q": "Waarom helpt iedereen in een gezin mee in het huishouden?", "opts": ["Omdat het huis van iedereen is en het werk zo eerlijk verdeeld wordt", "Alleen als je er zakgeld voor krijgt", "Omdat het alleen werk is voor mama", "Als straf"], "a": 0, "why": "Een huis is van het hele gezin. Als iedereen meehelpt, is niemand overbelast en leren kinderen zelfstandig te worden.", "topic": "Samen in Huis"}, {"q": "Je bent klaar met eten. Wat doe je?", "opts": ["Opstaan en weglopen", "Je bord naar de keuken brengen en helpen afruimen", "Wachten tot iemand anders opruimt", "Je bord onder de bank schuiven"], "a": 1, "why": "Kleine taken maken een groot verschil. Als iedereen zijn eigen bord wegbrengt, is de keuken veel sneller schoon.", "topic": "Samen in Huis"}, {"q": "Welke taak past goed bij een kind van ongeveer 6 jaar?", "opts": ["Alleen koken op het gasfornuis", "Speelgoed opruimen en de tafel dekken", "Op het dak klimmen om het te repareren", "Met de auto boodschappen doen"], "a": 1, "why": "Kinderen kunnen al jong helpen met taken die veilig zijn. Hoe ouder je wordt, hoe meer verantwoordelijkheid je kunt dragen.", "topic": "Samen in Huis"}, {"q": "Waar bewaar je schoonmaakmiddelen zoals bleek?", "opts": ["Op de grond naast de deur", "In een lege frisdrankfles", "Hoog of in een afgesloten kast, weg van kleine kinderen", "Op tafel, dan zijn ze makkelijk te pakken"], "a": 2, "why": "Schoonmaakmiddelen kunnen giftig zijn. Bewaar ze in de originele fles, buiten het bereik van kleine kinderen. Zo voorkom je ongelukken.", "topic": "Samen in Huis"}, {"q": "Mag je verschillende schoonmaakmiddelen, zoals bleek en een ander middel, mengen?", "opts": ["Ja, dan wordt het extra schoon", "Nee, er kunnen gevaarlijke dampen ontstaan", "Alleen in de badkamer", "Alleen met warm water"], "a": 1, "why": "Bleek mengen met andere schoonmaakmiddelen kan giftige dampen geven. Gebruik altijd één middel tegelijk en zorg voor frisse lucht.", "topic": "Samen in Huis"}, {"q": "Hoe bespaar je water bij de afwas?", "opts": ["De kraan de hele tijd laten lopen", "Afwassen in een teil of de kraan dichtdraaien tijdens het inzepen", "Elk bord apart onder de kraan houden", "Alles twee keer afwassen"], "a": 1, "why": "Schoon water is kostbaar. Met een teil of een dichte kraan bespaar je veel water, en vaak ook geld.", "topic": "Samen in Huis"}, {"q": "Je zus is vergeten haar taak te doen en het is druk. Wat doe je?", "opts": ["Boos worden en het aan iedereen vertellen", "Even helpen en later samen afspreken hoe het beter kan", "Je eigen taak dan ook niet meer doen", "Niets, het is niet jouw probleem"], "a": 1, "why": "Samenwerken betekent elkaar helpen als het even tegenzit. Daarna praat je rustig over hoe je het de volgende keer beter kunt doen.", "topic": "Samen in Huis"}, {"q": "Waarom is een takenrooster op de koelkast handig?", "opts": ["Iedereen ziet wie wat doet en niemand vergeet zijn taak", "Dan hoeft niemand meer iets te doen", "Het is alleen versiering", "Zodat mama alles kan controleren"], "a": 0, "why": "Een rooster maakt afspraken zichtbaar. Zo weet iedereen wat er van hem of haar verwacht wordt, en kun je taken eerlijk rouleren.", "topic": "Samen in Huis"}, {"q": "Opa woont bij jullie en kan niet goed bukken. Hoe help je?", "opts": ["Je laat hem alles zelf doen", "Je helpt met dingen die laag staan of zwaar zijn", "Je zegt dat hij moet oefenen", "Je wacht tot hij het vraagt"], "a": 1, "why": "Zorgen voor elkaar hoort bij een gezin. Door ouderen te helpen met wat lastig voor ze is, kunnen ze langer zelfstandig blijven.", "topic": "Samen in Huis"}, {"q": "Wat doe je met plastic flessen in huis?", "opts": ["Ze verbranden in de tuin", "Ze apart houden om te hergebruiken of in te leveren, en de rest netjes in de vuilniszak", "Ze in de goot gooien", "Ze onder het bed bewaren"], "a": 1, "why": "Plastic verbranden geeft giftige rook en plastic in de goot zorgt voor verstopping en overstroming. Hergebruiken en netjes weggooien is beter voor iedereen.", "topic": "Samen in Huis"}, {"q": "Hoeveel van Suriname is ongeveer bedekt met bos?", "opts": ["Ongeveer een kwart", "Ongeveer de helft", "Ruim 90 procent", "Bijna niets"], "a": 2, "why": "Suriname is een van de groenste landen ter wereld: ruim 90 procent van het land is bos. Dat bos is belangrijk voor schone lucht, water en dieren.", "topic": "Onze Natuur"}, {"q": "Op welke bijzondere lijst staat het Centraal Suriname Natuurreservaat?", "opts": ["De UNESCO Werelderfgoedlijst", "De lijst van drukste steden", "De lijst van woestijnen", "Geen enkele lijst"], "a": 0, "why": "Het Centraal Suriname Natuurreservaat staat sinds 2000 op de Werelderfgoedlijst van UNESCO. Het is een van de grootste beschermde tropische regenwouden ter wereld.", "topic": "Onze Natuur"}, {"q": "Wat doen bomen voor ons?", "opts": ["Niets, ze staan alleen in de weg", "Ze maken zuurstof, geven schaduw en houden de grond vast", "Ze maken het alleen warmer", "Ze trekken muggen aan"], "a": 1, "why": "Bomen maken zuurstof, filteren de lucht, geven schaduw en hun wortels houden de grond vast. Zo helpen ze tegen erosie en overstromingen.", "topic": "Onze Natuur"}, {"q": "Wat is de nationale bloem van Suriname?", "opts": ["De roos", "De faya lobi", "De tulp", "De zonnebloem"], "a": 1, "why": "De faya lobi is de nationale bloem van Suriname. De naam betekent \"vurige liefde\". Je ziet de rode bloemetjes in veel tuinen.", "topic": "Onze Natuur"}, {"q": "Welke dieren leggen hun eieren op de stranden bij Galibi en Braamspunt?", "opts": ["Krokodillen", "Zeeschildpadden, zoals de lederschildpad", "Dolfijnen", "Pinguïns"], "a": 1, "why": "Elk jaar komen zeeschildpadden, zoals de grote lederschildpad, naar onze stranden om eieren te leggen. Ze zijn beschermd en hebben rust en schone stranden nodig.", "topic": "Onze Natuur"}, {"q": "Je ziet een slang in de tuin. Wat doe je?", "opts": ["Hem proberen te pakken", "Afstand houden, kinderen en huisdieren weghalen en een volwassene of hulp roepen", "Ernaartoe lopen om een foto te maken", "Stenen gooien"], "a": 1, "why": "De meeste slangen doen niets als je ze met rust laat. Houd afstand en laat een volwassene of deskundige het oplossen. Zo blijft iedereen veilig.", "topic": "Onze Natuur"}, {"q": "Waarom zijn de mangrovebossen langs onze kust belangrijk?", "opts": ["Ze beschermen de kust tegen golven en zijn een kraamkamer voor vis", "Ze zijn niet belangrijk", "Ze maken de zee zout", "Ze houden toeristen weg"], "a": 0, "why": "Mangroves breken de golven en houden de modder vast, zodat de kust niet wegspoelt. Tussen hun wortels groeien jonge vissen en garnalen op.", "topic": "Onze Natuur"}, {"q": "Wat gebeurt er met plastic dat in een kanaal of rivier wordt gegooid?", "opts": ["Het lost vanzelf op", "Het stroomt naar zee en schaadt vissen, schildpadden en vogels", "Het wordt vanzelf opgeruimd", "Er gebeurt niets"], "a": 1, "why": "Plastic lost niet op. Het spoelt naar zee, waar dieren erin verstrikt raken of het opeten. Het verstopt ook trenzen en goten, waardoor straten sneller onderlopen.", "topic": "Onze Natuur"}, {"q": "Jullie gaan met de familie naar de kreek. Wat doe je met jullie afval?", "opts": ["Laten liggen, iemand anders ruimt het op", "In het water gooien", "Weer mee naar huis nemen of in een afvalbak doen", "Begraven in het zand"], "a": 2, "why": "Laat een plek altijd schoner achter dan je hem vond. Neem een extra zak mee voor je afval, zodat de natuur mooi blijft voor de volgende bezoekers.", "topic": "Onze Natuur"}, {"q": "Welke kleine actie helpt de natuur?", "opts": ["Een herbruikbare tas meenemen naar de winkel", "Elke dag nieuwe plastic zakjes gebruiken", "Afval verbranden in de tuin", "Het licht laten branden als je weggaat"], "a": 0, "why": "Met een herbruikbare tas gebruik je minder plastic. Afval verbranden geeft giftige rook, en onnodig licht kost stroom. Kleine acties maken samen een groot verschil.", "topic": "Onze Natuur"}, {"q": "Wat betekent maatschappelijk betrokken zijn?", "opts": ["Alleen voor jezelf zorgen", "Je inzetten voor anderen en voor je omgeving", "Veel volgers hebben op sociale media", "Altijd thuis blijven"], "a": 1, "why": "Maatschappelijk betrokken zijn betekent dat je meedenkt en meehelpt in je buurt, op school en in het land. Je kijkt verder dan alleen je eigen belang.", "topic": "Samen voor de Buurt"}, {"q": "De buurvrouw is oud, woont alleen en is ziek. Wat kun je doen?", "opts": ["Niets, ze heeft vast familie", "Even langsgaan en vragen of ze iets nodig heeft, zoals boodschappen", "Alleen zwaaien als je haar ziet", "Wachten tot ze om hulp roept"], "a": 1, "why": "Een klein bezoekje of een boodschap kan veel betekenen voor iemand die alleen is. Zo zorgen we in de buurt voor elkaar.", "topic": "Samen voor de Buurt"}, {"q": "Wat is vrijwilligerswerk?", "opts": ["Werk waar je heel veel geld voor krijgt", "Werk dat je zonder betaling doet om anderen te helpen", "Huiswerk voor school", "Werk dat alleen volwassenen mogen doen"], "a": 1, "why": "Vrijwilligers zetten zich in zonder betaald te worden, bijvoorbeeld in een kerk, moskee, mandir, sportclub of stichting. Ze maken de samenleving sterker.", "topic": "Samen voor de Buurt"}, {"q": "Welk vrijwilligerswerk kunnen kinderen ook doen?", "opts": ["Meehelpen bij een schoonmaakactie in de buurt", "Een brug bouwen", "Een bedrijf leiden", "Niets, kinderen kunnen niet helpen"], "a": 0, "why": "Iedereen kan meedoen, ook kinderen. Samen met familie of school een buurt opruimen, kleding inzamelen of voorlezen aan jongere kinderen zijn mooie voorbeelden.", "topic": "Samen voor de Buurt"}, {"q": "In jullie straat is een lantaarnpaal al weken kapot. Wat doe je?", "opts": ["Niets, het is niet jouw lamp", "Er een foto van maken en het melden bij de juiste instantie, bijvoorbeeld via het districtscommissariaat", "De lamp zelf proberen te repareren", "Erover klagen bij de buren en verder niets doen"], "a": 1, "why": "Een donkere straat is onveilig. Door het te melden help je de hele buurt. Samen met buren melden helpt vaak nog meer.", "topic": "Samen voor de Buurt"}, {"q": "Een familie in de buurt is na een brand alles kwijt. Wat kan de gemeenschap doen?", "opts": ["Kijken en verder gaan met je dag", "Samen kleding, eten of geld inzamelen", "Er alleen over praten", "Wachten op de overheid"], "a": 1, "why": "Als een gemeenschap samenwerkt, kan zij veel betekenen voor mensen in nood. Ook een kleine bijdrage helpt.", "topic": "Samen voor de Buurt"}, {"q": "Waarom is het goed om in de buurt samen te werken met mensen van andere achtergronden?", "opts": ["Je leert van elkaar en staat samen sterker", "Dat is niet goed, je moet bij je eigen groep blijven", "Het maakt niets uit", "Alleen omdat het moet"], "a": 0, "why": "Suriname is rijk aan culturen. Als we samenwerken, delen we kennis en ideeën en bouwen we vertrouwen op. Zo wordt de buurt sterker.", "topic": "Samen voor de Buurt"}, {"q": "Hoe kun je als leerling je mening laten horen over je school?", "opts": ["Via de leerlingenraad of een gesprek met de directie", "Door te spijbelen", "Door de muren te bekladden", "Het heeft geen zin, niemand luistert"], "a": 0, "why": "Op een respectvolle manier je mening geven is een belangrijk recht. Een leerlingenraad is een goede plek om te oefenen met meedenken en meebeslissen.", "topic": "Samen voor de Buurt"}, {"q": "Wat is een petitie?", "opts": ["Een soort feest", "Een verzoek met handtekeningen van veel mensen, bijvoorbeeld aan de overheid", "Een sollicitatiebrief", "Een rapport van school"], "a": 1, "why": "Met een petitie laten veel mensen samen zien dat ze iets belangrijk vinden. Het is een vreedzame manier om je stem te laten horen.", "topic": "Samen voor de Buurt"}, {"q": "Je leest op sociale media een schokkend bericht over je wijk. Wat doe je eerst?", "opts": ["Meteen delen met iedereen", "Controleren of het klopt voordat je het deelt", "Een boze reactie plaatsen", "Het doorsturen naar alle groepsapps"], "a": 1, "why": "Niet alles wat online staat is waar. Een betrokken burger controleert eerst bij betrouwbare bronnen, zodat er geen paniek of onrust ontstaat door nepnieuws.", "topic": "Samen voor de Buurt"}];
+
+/* ---------- board geometry (11 x 11) ---------- */
+const N = 40, FIN = 44, PAWNS = 2, MAXTEAMS = 4;
+const START = [6, 16, 26, 36];
+const SAFE = new Set(START);
+const QSQ = new Set([2, 9, 12, 19, 22, 29, 32, 39]);
+const COLORS = [
+  {name:'Groen', c:'#377E3F', light:'#D4EAD6', text:'#fff'},
+  {name:'Rood',  c:'#B40A2D', light:'#F5D3DA', text:'#fff'},
+  {name:'Geel',  c:'#E0B800', light:'#FBEFB8', text:'#1b1b1b'},
+  {name:'Blauw', c:'#1F5AA6', light:'#D3E0F3', text:'#fff'}
+];
+const LANES = [
+  [[1,5],[2,5],[3,5],[4,5]],
+  [[5,9],[5,8],[5,7],[5,6]],
+  [[9,5],[8,5],[7,5],[6,5]],
+  [[5,1],[5,2],[5,3],[5,4]]
+];
+const YARDS = [ [[2,7],[2,8]], [[7,8],[8,8]], [[8,3],[8,2]], [[3,2],[2,2]] ];
+function trackRC(i){
+  if (i <= 10) return [0, i];
+  if (i <= 20) return [i - 10, 10];
+  if (i <= 30) return [10, 30 - i];
+  return [40 - i, 0];
+}
+function absOf(t, rel){ return (START[t] + rel) % N; }
+function pawnRC(t, p, rel){
+  if (rel < 0) return YARDS[t][p];
+  if (rel < N) return trackRC(absOf(t, rel));
+  if (rel < FIN) return LANES[t][rel - N];
+  return [5, 5];
+}
+
+/* ---------- storage / sync ---------- */
+function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function safeSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+/* team-ID of this device. In test mode each tab is its own team (sessionStorage). */
+let CID = null;
+try {
+  const store = window.FIREBASE_CONFIG ? localStorage : sessionStorage;
+  CID = store.getItem('bas-spel-cid');
+  if (!CID) { CID = Math.random().toString(36).slice(2, 10); store.setItem('bas-spel-cid', CID); }
+} catch (e) { CID = Math.random().toString(36).slice(2, 10); }
+
+const LocalSync = {
+  key: c => 'bas-spel-game-' + c,
+  subs: {},
+  async get(c){ const v = safeGet(this.key(c)); return v ? JSON.parse(v) : null; },
+  async create(c, s){ safeSet(this.key(c), JSON.stringify(s)); this.emit(c, s); },
+  subscribe(c, cb){
+    this.subs[c] = cb;
+    window.addEventListener('storage', e => { if (e.key === this.key(c) && e.newValue) cb(JSON.parse(e.newValue)); });
+    this.get(c).then(s => s && cb(s));
+  },
+  emit(c, s){ if (this.subs[c]) this.subs[c](s); },
+  async update(c, fn){
+    const cur = await this.get(c);
+    if (!cur) return false;
+    const next = fn(normalize(cur));
+    if (!next) return false;
+    safeSet(this.key(c), JSON.stringify(next));
+    this.emit(c, next);
+    return true;
+  }
+};
+
+async function makeFirebaseSync(cfg){
+  const V = '10.12.2';
+  const appM = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-app.js');
+  const dbM = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-database.js');
+  const app = appM.initializeApp(cfg);
+  const db = dbM.getDatabase(app);
+  const r = c => dbM.ref(db, 'spellen/' + c);
+  return {
+    async get(c){ const snap = await dbM.get(r(c)); return snap.exists() ? snap.val() : null; },
+    async create(c, s){ await dbM.set(r(c), s); },
+    subscribe(c, cb){ dbM.onValue(r(c), snap => { const v = snap.val(); if (v) cb(v); }); },
+    async update(c, fn){
+      let changed = false;
+      await dbM.runTransaction(r(c), cur => {
+        if (!cur) return cur;
+        const next = fn(normalize(cur));
+        changed = !!next;
+        return next || undefined;
+      });
+      return changed;
+    }
+  };
+}
+
+let Sync = LocalSync;
+const syncReady = (async () => {
+  if (window.FIREBASE_CONFIG) {
+    try { Sync = await makeFirebaseSync(window.FIREBASE_CONFIG); }
+    catch (e) { Sync = LocalSync; document.getElementById('homeErr').textContent = 'Online verbinding mislukt. Het spel werkt nu alleen op dit toestel.'; document.getElementById('testmode').hidden = false; }
+  } else {
+    document.getElementById('testmode').hidden = false;
+  }
+})();
+
+/* ---------- game state ---------- */
+function shuffle(n){ const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newState(code, name){
+  return { v:1, code, status:'lobby', host:CID, teams:[{name, cid:CID}], turn:0, phase:'roll', die:0,
+           movable:[-1], pawns:[[-1,-1]], deck:shuffle(QUESTIONS.length), deckPos:0,
+           q:{i:-1, pawn:-1, choice:-1, correct:false}, msg:'', winner:-1, created:Date.now() };
+}
+function normalize(s){
+  s = JSON.parse(JSON.stringify(s));
+  s.teams = Object.values(s.teams || {});
+  s.pawns = Object.values(s.pawns || {}).map(p => Object.values(p));
+  s.movable = Object.values(s.movable || {}).filter(x => x >= 0);
+  s.deck = Object.values(s.deck || {});
+  s.q = s.q || {i:-1, pawn:-1, choice:-1, correct:false};
+  s.msg = s.msg || '';
+  return s;
+}
+function forStore(s){ if (!s.movable.length) s.movable = [-1]; return s; }
+function tname(s, t){ return s.teams[t] ? s.teams[t].name : ''; }
+function canMove(rel, d){ return rel === -1 ? d === 6 : rel < FIN; }
+function capture(s, t, p){
+  const rel = s.pawns[t][p];
+  if (rel < 0 || rel >= N) return '';
+  const abs = absOf(t, rel);
+  if (SAFE.has(abs)) return '';
+  let hit = [];
+  s.pawns.forEach((arr, o) => { if (o === t) return; arr.forEach((r, k) => {
+    if (r >= 0 && r < N && absOf(o, r) === abs) { s.pawns[o][k] = -1; hit.push(o); }
+  }); });
+  return hit.length ? ' Een pion van ' + [...new Set(hit)].map(o => tname(s, o)).join(' en ') + ' moet terug naar huis!' : '';
+}
+function hasWon(s, t){ return s.pawns[t].every(r => r >= FIN); }
+function endTurn(s){
+  if (s.die === 6) { s.phase = 'roll'; s.msg += ' Zes gegooid: nog een keer!'; }
+  else { s.turn = (s.turn + 1) % s.teams.length; s.phase = 'roll'; }
+  s.movable = [];
+}
+function doMove(s, p){
+  const t = s.turn, d = s.die, rel = s.pawns[t][p];
+  s.pawns[t][p] = rel === -1 ? 0 : Math.min(FIN, rel + d);
+  const nrel = s.pawns[t][p];
+  s.msg = tname(s, t) + (rel === -1 ? ' zet een pion op het bord.' : ' zet ' + d + ' stappen.');
+  if (nrel >= FIN) s.msg = tname(s, t) + ' brengt een pion naar huis!';
+  s.msg += capture(s, t, p);
+  s.movable = [];
+  if (hasWon(s, t)) { s.status = 'done'; s.winner = t; return; }
+  if (nrel >= 0 && nrel < N && QSQ.has(absOf(t, nrel))) {
+    if (s.deckPos >= s.deck.length) { s.deck = shuffle(QUESTIONS.length); s.deckPos = 0; }
+    s.q = { i: s.deck[s.deckPos++], pawn: p, choice: -1, correct: false };
+    s.phase = 'question';
+    s.msg += ' Vraagvakje!';
+    return;
+  }
+  endTurn(s);
+}
+
+/* actions: each returns a new state or undefined */
+const A = {
+  roll(s){
+    if (s.status !== 'playing' || s.phase !== 'roll' || myTeam(s) !== s.turn) return;
+    const d = 1 + Math.floor(Math.random() * 6);
+    s.die = d;
+    const mv = s.pawns[s.turn].map((r, k) => canMove(r, d) ? k : -1).filter(k => k >= 0);
+    if (!mv.length) { s.phase = 'pass'; s.msg = tname(s, s.turn) + ' gooit ' + d + '. Geen zet mogelijk.'; s.movable = []; return forStore(s); }
+    const uniq = mv.filter((k, idx) => mv.findIndex(j => s.pawns[s.turn][j] === s.pawns[s.turn][k]) === idx);
+    if (uniq.length === 1) { doMove(s, uniq[0]); return forStore(s); }
+    s.phase = 'choose'; s.movable = uniq; s.msg = tname(s, s.turn) + ' gooit ' + d + '. Kies een pion.';
+    return forStore(s);
+  },
+  choose(s, p){
+    if (s.phase !== 'choose' || myTeam(s) !== s.turn || !s.movable.includes(p)) return;
+    doMove(s, p); return forStore(s);
+  },
+  pass(s){
+    if (s.phase !== 'pass' || myTeam(s) !== s.turn) return;
+    s.msg = ''; endTurn(s); return forStore(s);
+  },
+  answer(s, k){
+    if (s.phase !== 'question' || myTeam(s) !== s.turn) return;
+    const Q = QUESTIONS[s.q.i], t = s.turn, p = s.q.pawn;
+    s.q.choice = k; s.q.correct = (k === Q.a);
+    const rel = s.pawns[t][p];
+    s.pawns[t][p] = s.q.correct ? Math.min(FIN, rel + 3) : Math.max(0, rel - 2);
+    s.msg = tname(s, t) + (s.q.correct ? ' antwoordt goed: 3 stappen vooruit!' : ' antwoordt fout: 2 stappen terug.');
+    s.msg += capture(s, t, p);
+    s.phase = 'answered';
+    if (hasWon(s, t)) { s.winner = t; }
+    return forStore(s);
+  },
+  next(s){
+    if (s.phase !== 'answered' || myTeam(s) !== s.turn) return;
+    if (s.winner >= 0) { s.status = 'done'; return forStore(s); }
+    s.msg = ''; endTurn(s); return forStore(s);
+  },
+  start(s){
+    if (s.status !== 'lobby' || s.host !== CID || s.teams.length < 2) return;
+    s.status = 'playing'; s.turn = 0; s.phase = 'roll';
+    s.pawns = s.teams.map(() => Array(PAWNS).fill(-1));
+    s.msg = 'Het spel begint! ' + tname(s, 0) + ' mag gooien.';
+    return forStore(s);
+  }
+};
+
+/* ---------- app ---------- */
+const $ = id => document.getElementById(id);
+let CODE = null, STATE = null, busy = false;
+function myTeam(s){ return (s || STATE).teams.findIndex(t => t.cid === CID); }
+function show(id){ ['home','lobby','game','done'].forEach(x => $(x).hidden = x !== id); }
+
+async function act(name, arg){
+  if (busy) return; busy = true;
+  try { await Sync.update(CODE, s => A[name](s, arg)); }
+  catch (e) { $('msg').textContent = 'Verbinding even weg. Probeer het opnieuw.'; }
+  finally { busy = false; }
+}
+
+function newCode(){ const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+function teamName(){ const n = $('name').value.trim(); return n || null; }
+
+$('create').addEventListener('click', async () => {
+  await syncReady;
+  const name = teamName(); if (!name) { $('homeErr').textContent = 'Vul eerst jullie teamnaam in.'; $('name').focus(); return; }
+  let code = newCode();
+  for (let tries = 0; tries < 5 && await Sync.get(code); tries++) code = newCode();
+  await Sync.create(code, forStore(newState(code, name)));
+  track('spel_aangemaakt');
+  enter(code);
+});
+
+$('join').addEventListener('click', async () => {
+  await syncReady;
+  const name = teamName(); const code = $('code').value.trim().toUpperCase();
+  if (!name) { $('homeErr').textContent = 'Vul eerst jullie teamnaam in.'; $('name').focus(); return; }
+  if (code.length !== 4) { $('homeErr').textContent = 'Een spelcode heeft 4 letters.'; $('code').focus(); return; }
+  const cur = await Sync.get(code);
+  if (!cur) { $('homeErr').textContent = 'Deze spelcode bestaat niet. Controleer de letters.'; return; }
+  const s0 = normalize(cur);
+  if (s0.teams.some(t => t.cid === CID)) { enter(code); return; }
+  if (s0.status !== 'lobby') { $('homeErr').textContent = 'Dit spel is al begonnen.'; return; }
+  if (s0.teams.length >= MAXTEAMS) { $('homeErr').textContent = 'Dit spel is vol (4 teams).'; return; }
+  const ok = await Sync.update(code, s => {
+    if (s.status !== 'lobby' || s.teams.length >= MAXTEAMS || s.teams.some(t => t.cid === CID)) return;
+    s.teams.push({name, cid:CID}); s.pawns.push([-1,-1]); return forStore(s);
+  });
+  if (!ok) { $('homeErr').textContent = 'Meedoen lukte niet. Probeer het opnieuw.'; return; }
+  track('spel_meedoen');
+  enter(code);
+});
+
+$('start').addEventListener('click', () => { act('start'); track('spel_gestart'); });
+$('newGame').addEventListener('click', () => { const u = new URL(location.href); u.search = ''; location.href = u.toString(); });
+
+function enter(code){
+  CODE = code;
+  const u = new URL(location.href); u.searchParams.set('code', code); history.replaceState(null, '', u.toString());
+  safeSet('bas-spel-last', code);
+  Sync.subscribe(code, s => { STATE = normalize(s); render(); });
+}
+
+/* ---------- rendering ---------- */
+const board = $('board'); const cells = [];
+(function buildBoard(){
+  const kind = {};
+  for (let i = 0; i < N; i++) { const [r, c] = trackRC(i); kind[r + ',' + c] = {type: QSQ.has(i) ? 'q' : 'track', i}; }
+  START.forEach((a, t) => { const [r, c] = trackRC(a); kind[r + ',' + c] = {type:'start', t}; });
+  LANES.forEach((l, t) => l.forEach(([r, c]) => kind[r + ',' + c] = {type:'lane', t}));
+  YARDS.forEach((y, t) => y.forEach(([r, c]) => kind[r + ',' + c] = {type:'yard', t}));
+  kind['5,5'] = {type:'center'};
+  for (let r = 0; r < 11; r++) for (let c = 0; c < 11; c++) {
+    const d = document.createElement('div'); d.className = 'cell'; const k = kind[r + ',' + c];
+    if (k) {
+      if (k.type === 'track' || k.type === 'q') d.classList.add(k.type === 'q' ? 'q' : 'track');
+      if (k.type === 'start') { d.style.background = COLORS[k.t].light; d.style.border = '2px solid ' + COLORS[k.t].c; }
+      if (k.type === 'lane') { d.style.background = COLORS[k.t].light; }
+      if (k.type === 'yard') { d.style.background = COLORS[k.t].light; d.style.borderRadius = '50%'; }
+      if (k.type === 'center') d.classList.add('center');
+    }
+    board.appendChild(d); cells.push(d);
+  }
+})();
+
+function chip(el, t){ el.style.background = COLORS[t].c; }
+
+function render(){
+  const s = STATE; if (!s) return;
+  const me = myTeam(s);
+  if (s.status === 'lobby') {
+    show('lobby');
+    $('lobbyCode').textContent = s.code;
+    const link = location.origin + location.pathname + '?code=' + s.code;
+    $('shareCode').href = 'https://wa.me/?text=' + encodeURIComponent('Doe mee met het BAS-bordspel "Samen naar Huis"! Spelcode: ' + s.code + ' ' + link);
+    const ul = $('lobbyTeams'); ul.innerHTML = '';
+    s.teams.forEach((t, i) => {
+      const li = document.createElement('li');
+      const c = document.createElement('span'); c.className = 'chip'; chip(c, i);
+      const n = document.createElement('span'); n.textContent = t.name + ' (' + COLORS[i].name + ')';
+      li.append(c, n);
+      if (t.cid === CID) { const y = document.createElement('span'); y.className = 'you'; y.textContent = 'jullie'; li.append(y); }
+      ul.append(li);
+    });
+    const isHost = s.host === CID;
+    $('start').hidden = !isHost; $('start').disabled = s.teams.length < 2;
+    $('lobbyHint').textContent = s.teams.length < 2 ? 'Er is minstens nog 1 team nodig.' : isHost ? 'Iedereen binnen? Start het spel.' : 'Wachten tot ' + s.teams[0].name + ' het spel start.';
+    return;
+  }
+  if (s.status === 'done') {
+    show('done');
+    $('winTitle').textContent = tname(s, s.winner) + ' wint!';
+    if (!render.trackedWin) { render.trackedWin = true; track('spel_gewonnen'); }
+    $('qbox').hidden = true;
+    return;
+  }
+  show('game');
+  $('gameCode').textContent = s.code;
+  // pawns
+  cells.forEach(c => c.querySelectorAll('.pawn').forEach(p => p.remove()));
+  const pick = s.phase === 'choose' && me === s.turn ? s.movable : [];
+  s.pawns.forEach((arr, t) => arr.forEach((rel, p) => {
+    const [r, c] = pawnRC(t, p, rel);
+    const el = document.createElement(pick.includes(p) && t === s.turn ? 'button' : 'span');
+    el.className = 'pawn'; el.style.background = COLORS[t].c; el.style.color = COLORS[t].text;
+    el.textContent = p + 1;
+    el.setAttribute('aria-label', 'Pion ' + (p + 1) + ' van ' + tname(s, t));
+    if (el.tagName === 'BUTTON') { el.classList.add('pick'); el.type = 'button'; el.addEventListener('click', () => act('choose', p)); }
+    cells[r * 11 + c].appendChild(el);
+  }));
+  // status
+  $('die').textContent = s.die || '–';
+  chip($('turnChip'), s.turn);
+  $('turnName').textContent = (me === s.turn ? 'Jullie beurt' : 'Beurt: ' + tname(s, s.turn));
+  $('msg').textContent = s.msg;
+  const act$ = $('actions'); act$.innerHTML = '';
+  const btn = (txt, fn, ghost) => { const b = document.createElement('button'); b.className = 'btn' + (ghost ? ' ghost' : ''); b.textContent = txt; b.addEventListener('click', fn); act$.append(b); return b; };
+  if (me === s.turn) {
+    if (s.phase === 'roll') btn('Gooi de dobbelsteen', () => act('roll'));
+    if (s.phase === 'pass') btn('Verder', () => act('pass'));
+    if (s.phase === 'choose') { const p = document.createElement('p'); p.style.margin = '0'; p.textContent = 'Tik op een knipperende pion, of kies hier:'; act$.append(p); s.movable.forEach(k => btn('Pion ' + (k + 1), () => act('choose', k), true)); }
+  } else if (me < 0) {
+    const p = document.createElement('p'); p.textContent = 'Je kijkt mee met dit spel.'; act$.append(p);
+  }
+  const sc = $('scores'); sc.innerHTML = '';
+  s.teams.forEach((t, i) => { const sp = document.createElement('span'); const c = document.createElement('span'); c.className = 'chip'; c.style.width = c.style.height = '14px'; c.style.flexBasis = '14px'; chip(c, i); const n = document.createElement('span'); n.textContent = t.name + ': ' + s.pawns[i].filter(r => r >= FIN).length + '/' + PAWNS + ' thuis'; sp.append(c, n); sc.append(sp); });
+  renderQuestion(s, me);
+}
+
+function renderQuestion(s, me){
+  const box = $('qbox');
+  if (s.phase !== 'question' && s.phase !== 'answered') { box.hidden = true; return; }
+  box.hidden = false;
+  const Q = QUESTIONS[s.q.i], mine = me === s.turn, answered = s.phase === 'answered';
+  $('qTopic').textContent = Q.topic;
+  $('qText').textContent = Q.q;
+  $('qWho').textContent = mine ? (answered ? '' : 'Overleg met je team en kies samen een antwoord.') : (answered ? '' : tname(s, s.turn) + ' beantwoordt deze vraag. Denk mee!');
+  const o = $('qOpts'); o.innerHTML = '';
+  Q.opts.forEach((t, k) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.type = 'button'; b.textContent = t;
+    if (!mine || answered) b.disabled = true;
+    if (answered) { if (k === Q.a) b.classList.add('right'); else if (k === s.q.choice) b.classList.add('wrong'); }
+    b.addEventListener('click', () => act('answer', k));
+    o.append(b);
+  });
+  $('qAfter').hidden = !answered;
+  if (answered) {
+    $('qVerdict').textContent = s.q.correct ? 'Goed! ' + tname(s, s.turn) + ' gaat 3 stappen vooruit.' : 'Helaas, ' + tname(s, s.turn) + ' gaat 2 stappen terug.';
+    $('qVerdict').style.color = s.q.correct ? 'var(--green)' : 'var(--red)';
+    $('qWhy').textContent = Q.why;
+  }
+  const qa = $('qActions'); qa.innerHTML = '';
+  if (answered) {
+    if (mine) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Verder spelen'; b.addEventListener('click', () => act('next')); qa.append(b); }
+    else { const p = document.createElement('p'); p.style.color = 'var(--muted)'; p.textContent = 'Wachten tot ' + tname(s, s.turn) + ' verder gaat…'; qa.append(p); }
+  }
+}
+
+/* resume via ?code= */
+(async () => {
+  const c = new URL(location.href).searchParams.get('code');
+  if (!c) return;
+  await syncReady;
+  const code = c.toUpperCase().slice(0, 4);
+  const cur = await Sync.get(code);
+  if (cur && normalize(cur).teams.some(t => t.cid === CID)) enter(code);
+  else $('code').value = code;
+})();
+</script>
+</body>
+</html>
