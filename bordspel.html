@@ -310,11 +310,25 @@ async function makeFirebaseSync(cfg){
   };
 }
 
+function showOffline(){
+  const n = document.getElementById('testmode');
+  n.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = 'Geen online verbinding. ';
+  const s = document.createElement('span'); s.textContent = 'Open deze link in Safari of Chrome om met andere telefoons te spelen. In de browser van WhatsApp, Facebook of Instagram werkt het online spelen vaak niet.';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn ghost'; btn.style.marginTop = '10px'; btn.style.minHeight = '44px'; btn.style.fontSize = '16px'; btn.textContent = 'Kopieer de link';
+  btn.addEventListener('click', async () => {
+    const u = location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(u); btn.textContent = 'Link gekopieerd! Plak hem in Safari of Chrome.'; }
+    catch (e) { btn.textContent = u; }
+  });
+  n.append(b, s, btn);
+  n.hidden = false;
+}
 let Sync = LocalSync;
 const syncReady = (async () => {
   if (window.FIREBASE_CONFIG) {
     try { Sync = await makeFirebaseSync(window.FIREBASE_CONFIG); }
-    catch (e) { Sync = LocalSync; document.getElementById('homeErr').textContent = 'Online verbinding mislukt. Het spel werkt nu alleen op dit toestel.'; document.getElementById('testmode').hidden = false; }
+    catch (e) { Sync = LocalSync; showOffline(); }
   } else {
     document.getElementById('testmode').hidden = false;
   }
